@@ -1,22 +1,47 @@
+#include <vector>
+#include <utility>
+
+
 #include "dictionary.h"
 
-template <typename T>
-class dictRB: public dictionary{
+
+enum Color { RED, BLACK };
+template <typename K, typename V>
+struct NodeRB {
+    K key;
+    V value;
+    Color color;
+    NodeRB* left;
+    NodeRB* right;
+    NodeRB* parent;
+
+    NodeRB(K k, V v) : key(k), value(v), color(RED), left(nullptr), right(nullptr), parent(nullptr) {}
+};
+
+template <typename K, typename V>
+class dictRB: public dictionary<K, V> {
     public:
-        T create();
-        T get(T key);
-        T iter();
+        dictionary<K, V>* create() override;
+        V get(K key) override;
+        std::vector<std::pair<K, V>> iter() override;
 
-        size_t length();
+        size_t length() override;
         
-        bool update(T key, T newValue);
-        bool contains(T key);
+        bool update(K key, V newValue) override;
+        bool contains(K key) override;
 
-        void insert(T key, T newValue);
-        void remove(T key);
-        void clear();
+        void insert(K key, V newValue) override;
+        void remove(K key) override;
+        void clear() override;
 
     private:
-        
+        NodeRB<K, V>* root = nullptr;
+        size_t size = 0;
+
+        void fixInsert(NodeRB<K, V>* node);
+        void fixRemove(NodeRB<K, V>* node);
+
+        NodeRB<K, V>* rotateLeft(NodeRB<K, V>* node);
+        NodeRB<K, V>* rotateRight(NodeRB<K, V>* node);
 
 };
