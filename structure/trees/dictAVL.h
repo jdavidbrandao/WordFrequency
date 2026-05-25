@@ -1,3 +1,5 @@
+#ifndef DICTAVL_H
+#define DICTAVL_H
 #include <vector>
 #include <utility>
 
@@ -41,6 +43,6 @@ class dictAVL: public dictionary<K, V> {
         
         NodeAVL<K, V>* rotateLeft(NodeAVL<K, V>* node);
         NodeAVL<K, V>* rotateRight(NodeAVL<K, V>* node);
-
-
 };
+#include "dictAVL.tpp"
+#endif

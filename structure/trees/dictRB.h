@@ -1,3 +1,5 @@
+#ifndef DICTRB_H
+#define DICTRB_H
 #include <vector>
 #include <utility>
 
@@ -39,9 +41,10 @@ class dictRB: public dictionary<K, V> {
         size_t size = 0;
 
         void fixInsert(NodeRB<K, V>* node);
-        void fixRemove(NodeRB<K, V>* node);
+        void fixRemove(NodeRB<K, V>* node, NodeRB<K, V>* parent);
 
         NodeRB<K, V>* rotateLeft(NodeRB<K, V>* node);
         NodeRB<K, V>* rotateRight(NodeRB<K, V>* node);
-
 };
+#include "dictRB.tpp"
+#endif
