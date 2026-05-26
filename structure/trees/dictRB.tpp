@@ -12,6 +12,10 @@ template <typename K, typename V>
 dictionary<K, V>* dictRB<K, V>::create() {
     return new dictRB<K, V>();
 }
+
+// Percorre a árvore fazendo comparações
+// vai para a esquerda se key for menor, senão, direita
+// retorna o value caso encontrar ou lança exceção caso não
 template <typename K, typename V>
 V dictRB<K, V>::get(K key) {
     NodeRB<K, V>* current = root;
@@ -25,6 +29,9 @@ V dictRB<K, V>::get(K key) {
     }
     throw std::runtime_error("Key not found");
 }
+
+// Percorre a árvore em in-order, de formar iterativa e com pilha
+// retornando os pares chave-valor
 template <typename K, typename V>
 std::vector<std::pair<K, V>> dictRB<K, V>::iter() {
     std::vector<std::pair<K, V>> result;
@@ -44,11 +51,14 @@ std::vector<std::pair<K, V>> dictRB<K, V>::iter() {
     return result;
 }
 
+// Retorna o número de elementos existentes
 template <typename K, typename V>
 size_t dictRB<K, V>::length() {
     return size;
 }
 
+// Busca a chave pela árvore e se existir faz a troca de
+// de valores
 template <typename K, typename V>
 bool dictRB<K, V>::update(K key, V newValue) {
     NodeRB<K, V>* current = root;
@@ -64,6 +74,8 @@ bool dictRB<K, V>::update(K key, V newValue) {
     }
     return false;
 }
+
+// Percorre a estrtura em busca da chave
 template <typename K, typename V>
 bool dictRB<K, V>::contains(K key) {
     NodeRB<K, V>* current = root;
@@ -78,6 +90,9 @@ bool dictRB<K, V>::contains(K key) {
     return false;
 }
 
+// Insere um novo nó RED na posição correta, se a árvore
+// estiver vazia insere um BLACK como raiz e ao final
+// chama as funções de correção
 template <typename K, typename V>
 void dictRB<K, V>::insert(K key, V newValue) {
     NodeRB<K, V>* newNode = new NodeRB<K, V>(key, newValue);
@@ -113,6 +128,9 @@ void dictRB<K, V>::insert(K key, V newValue) {
     size++;
     fixInsert(newNode);
 }
+
+// Localiza o nó e remove se adequando para todos
+// os casos especias da Red Black
 template <typename K, typename V>
 void dictRB<K, V>::remove(K key) {
     NodeRB<K, V>* node = root;
@@ -183,6 +201,8 @@ void dictRB<K, V>::remove(K key) {
     if (originalColor == BLACK)
         fixRemove(replacement, replacementParent);
 }
+
+// Remove todos os nós iterativamente usando pilha
 template <typename K, typename V>
 void dictRB<K, V>::clear() {
     std::vector<NodeRB<K, V>*> stack;
@@ -199,8 +219,10 @@ void dictRB<K, V>::clear() {
     size = 0;
 }
 
-
 // Implementação das funções privadas
+
+// Balanceia a árvore novamente aplicando as propriedades
+// e rotações adequadas após inserir
 template <typename K, typename V>
 void dictRB<K, V>::fixInsert(NodeRB<K, V>* node) {
     while (node->parent != nullptr && node->parent->color == RED) {
@@ -251,6 +273,9 @@ void dictRB<K, V>::fixInsert(NodeRB<K, V>* node) {
     }
     root->color = BLACK;
 }
+
+// Balanceia a árvore novamente aplicando as propriedades
+// e rotações adequadas após remover
 template <typename K, typename V>
 void dictRB<K, V>::fixRemove(NodeRB<K, V>* node, NodeRB<K, V>* parent) {
     while (node != root && (node == nullptr || node->color == BLACK)) {
@@ -317,6 +342,8 @@ void dictRB<K, V>::fixRemove(NodeRB<K, V>* node, NodeRB<K, V>* parent) {
     if (node) node->color = BLACK;
 }
 
+// Implementa a rotação simples à esquerda e atualiza
+// os ponteiros necessários
 template <typename K, typename V>
 NodeRB<K, V>* dictRB<K, V>::rotateLeft(NodeRB<K, V>* node) {
     NodeRB<K, V>* newRoot = node->right;
@@ -339,6 +366,9 @@ NodeRB<K, V>* dictRB<K, V>::rotateLeft(NodeRB<K, V>* node) {
 
     return newRoot;
 }
+
+// Implementa a rotação simples à direita e atualiza
+// os ponteiros necessários
 template <typename K, typename V>
 NodeRB<K, V>* dictRB<K, V>::rotateRight(NodeRB<K, V>* node) {
     NodeRB<K, V>* newRoot = node->left;
