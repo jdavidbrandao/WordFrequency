@@ -1,3 +1,12 @@
+/**
+ * @file dictHTC.tpp
+ * @author João David Brandão de Araújo, João Eduardo Rabelo de Medeiros
+ * @brief Declaração do cabeçalhos dos métodos da tabela hash por encadeamento exterior
+ * @date 2026.1
+ *
+ * @copyright Copyright (c) 2026
+ */
+
 #ifndef DICTHTC_TPP
 #define DICTHTC_TPP
 

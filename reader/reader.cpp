@@ -1,3 +1,12 @@
+/**
+ * @file dictRB.h
+ * @author João David Brandão de Araújo, João Eduardo Rabelo de Medeiros
+ * @brief Implementação das funções do leitor .txt
+ * @date 2026.1
+ *
+ * @copyright Copyright (c) 2026
+ */
+
 #include <fstream>
 #include <sstream>
 #include "reader.h"

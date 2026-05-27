@@ -1,3 +1,12 @@
+/**
+ * @file writer.h
+ * @author João David Brandão de Araújo, João Eduardo Rabelo de Medeiros
+ * @brief Cabeçalho do escritor no arquivo csv
+ * @date 2026.1
+ *
+ * @copyright Copyright (c) 2026
+ */
+
 #ifndef WRITER_H
 #define WRITER_H
 

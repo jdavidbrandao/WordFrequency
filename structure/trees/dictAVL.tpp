@@ -1,3 +1,12 @@
+/**
+ * @file dictAVL.tpp
+ * @author João David Brandão de Araújo, João Eduardo Rabelo de Medeiros
+ * @brief Implementação das funções públicas e privadas do dicionário em RB
+ * @date 2026.1
+ *
+ * @copyright Copyright (c) 2026
+ */
+
 #ifndef DICTAVL_TPP
 #define DICTAVL_TPP
 

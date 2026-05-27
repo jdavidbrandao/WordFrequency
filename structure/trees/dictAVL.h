@@ -1,3 +1,12 @@
+/**
+ * @file dictAVL.h
+ * @author João David Brandão de Araújo, João Eduardo Rabelo de Medeiros
+ * @brief Definição dos cabeçalhos dos métodos a implementar
+ * @date 2026.1
+ *
+ * @copyright Copyright (c) 2026
+ */
+
 #ifndef DICTAVL_H
 #define DICTAVL_H
 #include <vector>

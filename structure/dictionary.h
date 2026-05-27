@@ -1,3 +1,12 @@
+/**
+ * @file dictionary.h
+ * @author João David Brandão de Araújo, João Eduardo Rabelo de Medeiros
+ * @brief Definição da superclasse do projeto
+ * @date 2026.1
+ *
+ * @copyright Copyright (c) 2026
+ */
+
 #ifndef DICTIONARY_H
 #define DICTIONARY_H
 #include <vector>
