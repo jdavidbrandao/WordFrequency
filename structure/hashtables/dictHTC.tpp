@@ -14,14 +14,13 @@
 
 template <typename Key, typename Value>
 DictHTC<Key, Value>::DictHTC(float max_load_factor) {
-    m_mtable_size = find_next_prime(12);
-    m_total_elements = 0;
+    if (max_load_factor <= 0) {
+        throw std::runtime_error("max load factor cannot be equals or above 0.");
+    }
     m_max_load_factor = max_load_factor;
-}
-
-template <typename Key, typename Value>
-DictHTC<Key, Value>::~DictHTC() {
-
+    m_mtable_size = find_next_prime(12);
+    m_table.resize(m_mtable_size);
+    m_total_elements = 0;
 }
 
 template <typename Key, typename Value>
@@ -30,13 +29,26 @@ dictionary<Key, Value>* DictHTC<Key, Value>::create() {
 }
 
 template <typename Key, typename Value>
-size_t DictHTC<Key, Value>::compress(Key& k) {
-    return m_Hasher(k) % m_mtable_size;
+void DictHTC<Key, Value>::rehash(size_t new_size) {
+
+}
+
+template <typename Key, typename Value>
+size_t DictHTC<Key, Value>::hash_key(const Key& k) {
+    return Hasher(k) % m_mtable_size;
 }
 
 template <typename Key, typename Value>
 Value DictHTC<Key, Value>::get(Key key) {
+    size_t pos = hash_key(key);
 
+    for (auto &k : m_table[pos]) {
+        if (k.first == key) {
+            return k.second;
+        }
+    }
+
+    throw std::out_of_range("Key not found.");
 }
 
 template <typename Key, typename Value>
@@ -46,17 +58,38 @@ size_t DictHTC<Key, Value>::length() {
 
 template <typename Key, typename Value>
 bool DictHTC<Key, Value>::update(Key key, Value newValue) {
-
+    size_t pos = hash_key(key);
+    for (auto &k : m_table[pos]) {
+        if (k.first == key) {
+            k.second = newValue;
+            return true;
+        }
+    }
+    return false;
 }
 
 template <typename Key, typename Value>
 bool DictHTC<Key, Value>::contains(Key key) {
-
+    for (size_t i = 0; i < m_mtable_size; i++) {
+        for (auto &k : m_table[i]) {
+            if (k.first == key) return true;
+        }
+    }
+    return false;
 }
 
 template <typename Key, typename Value>
 void DictHTC<Key, Value>::insert(Key key, Value newValue) {
+    if (!update(key, newValue)) {
+        // if (((float) m_total_elements / m_mtable_size) > m_max_load_factor) {
+        //     rehash();
+        // }
 
+        size_t pos = hash_key(key);
+        m_table[pos].push_back({key, newValue});
+        m_total_elements++;
+
+    }
 }
 
 template <typename Key, typename Value>
