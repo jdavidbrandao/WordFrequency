@@ -7,39 +7,45 @@
  * @copyright Copyright (c) 2026
  */
 
-#include "../dictionary.h"
 #include <iostream>
+#include <functional>
+#include <cmath>
 
-template  <typename K, typename V>
-struct Node {
-    K key;
-    V value;
-    Node<K, V> *next;
-};
+#include "../dictionary.h"
+#include "fnv1a.h"
 
-
-template <typename K, typename V>
+template <typename Key, typename Value>
 class DictHTC: public dictionary{
-    public:
-        DictHTC();
-        Node<K, V>* create();
-        V get(K key);
-        // T iter();
+    private:
+        std::list<std::pair<Key, Value>> table;
+        size_t m_mtable_size;
+        size_t m_total_elements;
+        float m_max_load_factor;
+        FNV1A Hasher;
 
-        size_t length();
         
-        bool update(K key, V newValue);
-        bool contains(K key);
+        
+        size_t compress(Key& k);
+        uint64_t Hasher(Key& k);
+        int find_next_prime(int num);
 
-        void insert(K key, V newValue);
-        void remove(K key);
+    public:
+        DictHTC(float max_load_factor = 0.7);
+
+        dictionary<Key, Value>* create() override;
+
+        Value get(Key key) override;
+
+        std::vector<std::pair<Key, Value>> iter() override;
+
+        size_t length() override;
+        
+        bool update(Key key, Value newValue) override;
+        bool contains(Key key) override;
+
+        void insert(Key key, Value newValue) override;
+        void remove(Key key) override;
         void clear();
 
         ~DictHTC();
-    private:
-        Node<K, V>* table;
-        size_t M;
-
-        uint64_t hash_code(K key);
-        size_t compress(uint64_t hashed_key);
 };

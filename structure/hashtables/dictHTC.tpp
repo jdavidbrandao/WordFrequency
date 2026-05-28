@@ -12,66 +12,86 @@
 
 #include "dictHTC.h"
 
-template <typename K, typename V>
-DictHTC<K, V>::DictHTC() {
-    table = new Node<K, V>[32];
-    M = 32;
+template <typename Key, typename Value>
+DictHTC<Key, Value>::DictHTC(float max_load_factor) {
+    m_mtable_size = find_next_prime(12);
+    m_total_elements = 0;
+    m_max_load_factor = max_load_factor;
 }
 
-template <typename K, typename V>
-DictHTC<K, V>::~DictHTC() {
-
-}
-
-template <typename K, typename V>
-Node<K, V>* DictHTC<K, V>::create() {
-    table = new Node<K, V>[32];
-    M = 32;
-}
-
-template <typename K, typename V>
-uint64_t DictHTC<K, V>::hash_code(K key) {
+template <typename Key, typename Value>
+DictHTC<Key, Value>::~DictHTC() {
 
 }
 
-template <typename K, typename V>
-size_t DictHTC<K, V>::compress(uint64_t hashed_key) {
+template <typename Key, typename Value>
+dictionary<Key, Value>* DictHTC<Key, Value>::create() {
+    return new DictHTC();
+}
+
+template <typename Key, typename Value>
+size_t DictHTC<Key, Value>::compress(Key& k) {
+    return m_Hasher(k) % m_mtable_size;
+}
+
+template <typename Key, typename Value>
+Value DictHTC<Key, Value>::get(Key key) {
 
 }
 
-template <typename K, typename V>
-V DictHTC<K, V>::get(K key) {
-
-}
-// T iter();
-template <typename K, typename V>
-size_t DictHTC<K, V>::length() {
-
+template <typename Key, typename Value>
+size_t DictHTC<Key, Value>::length() {
+    return m_mtable_size;
 }
 
-template <typename K, typename V>
-bool DictHTC<K, V>::update(K key, V newValue) {
+template <typename Key, typename Value>
+bool DictHTC<Key, Value>::update(Key key, Value newValue) {
 
 }
 
-template <typename K, typename V>
-bool DictHTC<K, V>::contains(K key) {
+template <typename Key, typename Value>
+bool DictHTC<Key, Value>::contains(Key key) {
 
 }
 
-template <typename K, typename V>
-void DictHTC<K, V>::insert(K key, V newValue) {
+template <typename Key, typename Value>
+void DictHTC<Key, Value>::insert(Key key, Value newValue) {
 
 }
 
-template <typename K, typename V>
-void DictHTC<K, V>::remove(K key) {
+template <typename Key, typename Value>
+void DictHTC<Key, Value>::remove(Key key) {
 
 }
 
-template <typename K, typename V>
-void DictHTC<K, V>::clear() {
+template <typename Key, typename Value>
+void DictHTC<Key, Value>::clear() {
 
+}
+
+template <typename Key, typename Value>
+std::vector<std::pair<Key, Value>> DictHTC<Key, Value>::iter() {
+
+}
+
+template <typename Key, typename Value>
+int DictHTC<Key, Value>::find_next_prime(int num) {
+    int aux = num + 1;
+
+    while (true) {
+        bool is_prime = true;
+
+        for (int i = 2; i <= std::sqrt(aux); i++) {
+            if (aux % i == 0) {
+                is_prime = false;
+                break;
+            }
+        }
+
+        if (is_prime) return aux;
+
+        aux++;
+    }
 }
 
 
