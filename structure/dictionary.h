@@ -49,6 +49,29 @@ class dictionary {
         // removendo todos os elementos existentes
         virtual void clear() = 0;
 
+        class Iterator {
+            private:
+                DictHTC *dict;
+                size_t bucket;
+
+
+                typename std::list<std::pair<Key, Value>>::iterator current;
+
+                void advance_to_valid_bucket();
+
+            public:
+                Iterator(DictHTC *d, size_t b);
+        
+                std::pair<Key, Value>& operator*();
+                Iterator& operator++();
+                bool operator==(const Iterator& other) const;
+                bool operator!=(const Iterator& other) const;
+
+        };
+
+        Iterator begin();
+        Iterator end();
+
         virtual ~dictionary() = default;
     private:
 };
