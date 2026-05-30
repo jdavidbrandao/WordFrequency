@@ -30,7 +30,22 @@ dictionary<Key, Value>* DictHTC<Key, Value>::create() {
 
 template <typename Key, typename Value>
 void DictHTC<Key, Value>::rehash(size_t new_size) {
+    if (new_size < m_mtable_size) throw std::out_of_range("Invalid new size.");
+    
+    new_size = find_next_prime(new_size);
 
+    size_t old_size = m_mtable_size;
+    m_mtable_size = new_size;
+    std::vector<std::list<std::pair<Key, Value>>> new_table(new_size);
+    
+    for (auto &l : m_table) {
+        for (auto &k : l) {
+            size_t new_position = hash_key(k.first);
+            new_table[new_position].push_back({k.first, k.second});
+        }
+    }
+
+    m_table = new_table;
 }
 
 template <typename Key, typename Value>
@@ -53,7 +68,7 @@ Value DictHTC<Key, Value>::get(Key key) {
 
 template <typename Key, typename Value>
 size_t DictHTC<Key, Value>::length() {
-    return m_mtable_size;
+    return m_total_elements;
 }
 
 template <typename Key, typename Value>
@@ -81,9 +96,9 @@ bool DictHTC<Key, Value>::contains(Key key) {
 template <typename Key, typename Value>
 void DictHTC<Key, Value>::insert(Key key, Value newValue) {
     if (!update(key, newValue)) {
-        // if (((float) m_total_elements / m_mtable_size) > m_max_load_factor) {
-        //     rehash();
-        // }
+        if (((float) m_total_elements / m_mtable_size) > m_max_load_factor) {
+            rehash(m_mtable_size * 2);
+        }
 
         size_t pos = hash_key(key);
         m_table[pos].push_back({key, newValue});
@@ -94,12 +109,23 @@ void DictHTC<Key, Value>::insert(Key key, Value newValue) {
 
 template <typename Key, typename Value>
 void DictHTC<Key, Value>::remove(Key key) {
+    size_t pos = hash_key(key);
 
+    for (auto it = m_table[pos].begin(); it != m_table[pos].end(); ++it) {
+        if (it->first == key) {
+            m_table[pos].erase(it);
+            m_total_elements--;
+            return;
+        }
+    }
 }
 
 template <typename Key, typename Value>
 void DictHTC<Key, Value>::clear() {
-
+    for (auto &k : m_table) {
+        k.clear();
+    }
+    m_total_elements = 0;
 }
 
 template <typename Key, typename Value>
@@ -127,5 +153,9 @@ int DictHTC<Key, Value>::find_next_prime(int num) {
     }
 }
 
+template <typename Key, typename Value>
+size_t DictHTC<Key, Value>::table_size() {
+    return m_mtable_size;
+}
 
 #endif

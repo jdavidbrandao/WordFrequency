@@ -44,6 +44,7 @@ class DictHTC : public dictionary<Key, Value> {
         std::vector<std::pair<Key, Value>> iter();
 
         size_t length();
+        size_t table_size();
         
         bool update(Key key, Value newValue);
         bool contains(Key key);
