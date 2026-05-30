@@ -27,11 +27,7 @@ class dictionary {
         virtual dictionary<K, V>* create() = 0;
         
         // Devolve o V value que está associado à K key informada
-        virtual V get(K key) = 0;
-        
-        // Retorna todos os pares chave-valor da estrutura implementada
-        // no formato de um vetor de pares
-        virtual std::vector<std::pair<K, V>> iter() = 0;
+        virtual V& get(K key) = 0;
 
         // Retorna a quantidade de elementos alocados no dicionário
         virtual size_t length() = 0;

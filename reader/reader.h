@@ -13,6 +13,7 @@
 #include <vector>
 #include <string>
 #include <iostream>
+#include <regex>
 
 class Reader {
     private:
@@ -22,13 +23,13 @@ class Reader {
         size_t pos;
 
         std::string normalize_word(std::string word) const;
+        void readlines(void);
 
     public:
         Reader(std::string file_path) : file_path(file_path) {};
         std::vector<std::string> get_lines();
         std::vector<std::string> get_words_from_line(std::string line);
         size_t size();
-        void readlines(void);
 };
 
 #endif
