@@ -54,7 +54,7 @@ size_t DictHTC<Key, Value>::hash_key(const Key& k) {
 }
 
 template <typename Key, typename Value>
-Value& DictHTC<Key, Value>::get(Key key) {
+Value& DictHTC<Key, Value>::get(const Key& key) {
     size_t pos = hash_key(key);
 
     for (auto &k : m_table[pos]) {
@@ -85,7 +85,7 @@ size_t DictHTC<Key, Value>::length() {
 }
 
 template <typename Key, typename Value>
-bool DictHTC<Key, Value>::update(Key key, Value newValue) {
+bool DictHTC<Key, Value>::update(const Key& key, const Value& newValue) {
     size_t pos = hash_key(key);
     for (auto &k : m_table[pos]) {
         if (k.first == key) {
@@ -97,7 +97,7 @@ bool DictHTC<Key, Value>::update(Key key, Value newValue) {
 }
 
 template <typename Key, typename Value>
-bool DictHTC<Key, Value>::contains(Key key) {
+bool DictHTC<Key, Value>::contains(const Key& key) {
     for (size_t i = 0; i < m_mtable_size; i++) {
         for (auto &k : m_table[i]) {
             if (k.first == key) return true;
@@ -107,7 +107,7 @@ bool DictHTC<Key, Value>::contains(Key key) {
 }
 
 template <typename Key, typename Value>
-void DictHTC<Key, Value>::insert(Key key, Value newValue) {
+void DictHTC<Key, Value>::insert(const Key& key, const Value& newValue) {
     if (!update(key, newValue)) {
         if (((float) m_total_elements / m_mtable_size) > m_max_load_factor) {
             rehash(m_mtable_size * 2);
@@ -121,7 +121,7 @@ void DictHTC<Key, Value>::insert(Key key, Value newValue) {
 }
 
 template <typename Key, typename Value>
-void DictHTC<Key, Value>::insert_word(Key key) {
+void DictHTC<Key, Value>::insert_word(const Key& key) {
     if (contains(key)) {
         get(key) += 1;
         return;
@@ -130,7 +130,7 @@ void DictHTC<Key, Value>::insert_word(Key key) {
 }
 
 template <typename Key, typename Value>
-void DictHTC<Key, Value>::remove(Key key) {
+void DictHTC<Key, Value>::remove(const Key& key) {
     size_t pos = hash_key(key);
 
     for (auto it = m_table[pos].begin(); it != m_table[pos].end(); ++it) {

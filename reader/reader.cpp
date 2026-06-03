@@ -37,7 +37,10 @@ std::vector<std::string> Reader::get_words_from_line(std::string line) {
     std::vector<std::string> words;
     std::string word;
     while (iss >> word) {
-        words.push_back(normalize_word(word));
+        std::string normalized_word = normalize_word(word);
+        if (!normalized_word.empty()) {
+            words.push_back(normalized_word);
+        }
     }
 
     return words;
