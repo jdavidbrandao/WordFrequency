@@ -36,7 +36,7 @@ struct Bucket {
 };
 
 
-template <typename Key, typename Value>
+template <typename Key, typename Value, typename Hasher = FNV1A>
 class DictHTO : public dictionary <Key, Value> {
     private:
         std::vector<Bucket<Key, Value>> m_table;
@@ -45,7 +45,7 @@ class DictHTO : public dictionary <Key, Value> {
         size_t m_table_size;
         size_t m_table_length;
 
-        FNV1A Hasher;
+        Hasher hasher;
 
         // Variáveis para coleta de métricas
 
@@ -64,7 +64,7 @@ class DictHTO : public dictionary <Key, Value> {
 
         // Cria uma instância vazia do dicionário
         // no formato de acordo com a classe que solicitou
-        DictHTO<Key, Value>* create() override;
+        DictHTO<Key, Value, Hasher>* create() override;
         
         // Devolve o V value que está associado à K key informada
         Value& get(const Key& key) override;

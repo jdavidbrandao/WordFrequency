@@ -19,14 +19,14 @@
 #include "../dictionary.h"
 #include "fnv1a.h"
 
-template <typename Key, typename Value>
+template <typename Key, typename Value, typename Hasher = FNV1A>
 class DictHTC : public dictionary<Key, Value> {
     private:
         std::vector<std::list<std::pair<Key, Value>>> m_table;
         size_t m_mtable_size;
         size_t m_total_elements;
         float m_max_load_factor;
-        FNV1A Hasher;
+        Hasher hasher;
 
         
         
@@ -37,7 +37,7 @@ class DictHTC : public dictionary<Key, Value> {
     public:
         DictHTC(float max_load_factor = 0.7);
 
-        dictionary<Key, Value>* create() override;
+        DictHTC<Key, Value, Hasher>* create() override;
 
         Value& get(const Key& key) override;
         Value& operator[](Key key);
