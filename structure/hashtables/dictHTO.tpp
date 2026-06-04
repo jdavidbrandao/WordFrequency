@@ -21,6 +21,8 @@ DictHTO<Key, Value>::DictHTO(float max_load_factor) {
     this->m_table_size = find_next_prime(12);
     this->m_table.resize(m_table_size);
     this->m_table_length = 0;
+    this->rehash_counter = 0;
+    this->max_table_size = m_table_size;
 }
 
 // Cria uma instância vazia do dicionário
@@ -49,6 +51,9 @@ bool DictHTO<Key, Value>::rehash(size_t newSize) {
             insert(old_table[i].key, old_table[i].value);
     }
 
+    this->max_table_size = m_table_size;
+    this->rehash_counter++;
+    
     return true;
 
 }
@@ -75,7 +80,7 @@ int DictHTO<Key, Value>::search_for(Key key) {
 
         if (m_table[pos].status == Status::ACTIVE && m_table[pos].key == key)
             return pos;
-            
+
         i++;
     }
 
@@ -234,6 +239,16 @@ bool DictHTO<Key, Value>::Iterator::operator!=(const Iterator& other) const {
 template <typename Key, typename Value>
 bool DictHTO<Key, Value>::Iterator::operator==(const Iterator& other) const {
     return ptr == other.ptr;
+}
+
+template <typename Key, typename Value>
+int DictHTO<Key, Value>::get_rehashing_counter() {
+    return this->rehash_counter;
+}
+
+template <typename Key, typename Value>
+int DictHTO<Key, Value>::get_max_table_size() {
+    return this->max_table_size;
 }
 
 

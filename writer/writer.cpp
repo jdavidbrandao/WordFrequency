@@ -45,16 +45,27 @@ void Writer::append_pair(std::string key, std::string value) {
 void Writer::file_exists() {
     std::ifstream file(this->file_path);
     if (file.good()) {
-        char option;
-        std::cout << "File already exists. Do you want to overwrite? [y/N]: ";
-        std::cin >> option;
-        if (tolower(option) == 'y') {
-            std::cout << "Overwriting file...\n";
-            overwrite = true;
-            return;
-        } else {
-            std::cout << "Appending mode selected\n";
-            overwrite = false;
+        while (1) {
+            std::string option;
+            std::cout << "File already exists. Do you want to overwrite? [y/N]: ";
+            std::getline(std::cin, option);
+            if (tolower(option[0]) == 'y') {
+                std::cout << "Overwriting file...\n";
+                overwrite = true;
+                return;
+            } 
+            
+            else if (option.empty() || tolower(option[0]) == 'n') {
+                std::cout << "Appending result to the output file...\n";
+                overwrite = false;
+                return;
+            }
+            
+            else {
+                std::cout << "Invalid option.\n";
+                continue;
+            }
+
         }
     } else {
         std::cout << "File doesn't exists, creating file...\n";
