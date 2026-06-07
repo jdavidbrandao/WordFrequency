@@ -35,6 +35,10 @@ struct Bucket {
     Bucket(Key newkey, Value newvalue, Status newstatus) : status(newstatus), key(newkey), value(newvalue) {};
 };
 
+struct SearchResult {
+    bool found;
+    size_t pos;
+};
 
 template <typename Key, typename Value, typename Hasher = FNV1A>
 class DictHTO : public dictionary <Key, Value> {
@@ -54,10 +58,16 @@ class DictHTO : public dictionary <Key, Value> {
 
 
         int find_next_prime(int num);
-        size_t hash_code(Key key, size_t i);
-        int search_for(Key key);
+
+        size_t hash1(const Key& key);
+        size_t hash2(const Key& key);
+        size_t hash_code(const Key& key, size_t i);
+        
+        SearchResult search_for(const Key& key);
         float max_load_factor(size_t table_length);
+
         bool rehash(size_t newSize);
+        bool rehash_down(size_t newSize);
 
     public:
         DictHTO(float max_load_factor = 0.4);
@@ -68,7 +78,7 @@ class DictHTO : public dictionary <Key, Value> {
         
         // Devolve o V value que está associado à K key informada
         Value& get(const Key& key) override;
-        Value& operator[](Key key);
+        Value& operator[](const Key& key);
 
         // Retorna a quantidade de elementos alocados no dicionário
         size_t length() override;

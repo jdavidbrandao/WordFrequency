@@ -18,9 +18,9 @@ DictHTC<Key, Value, Hasher>::DictHTC(float max_load_factor) {
         throw std::runtime_error("max load factor cannot be equals or above 0.");
     }
     m_max_load_factor = max_load_factor;
-    m_mtable_size = find_next_prime(12);
-    m_table.resize(m_mtable_size);
-    m_total_elements = 0;
+    m_table_size = find_next_prime(12);
+    m_table.resize(m_table_size);
+    m_table_length = 0;
 }
 
 template <typename Key, typename Value, typename Hasher>
@@ -29,116 +29,149 @@ DictHTC<Key, Value, Hasher>* DictHTC<Key, Value, Hasher>::create() {
 }
 
 template <typename Key, typename Value, typename Hasher>
-void DictHTC<Key, Value, Hasher>::rehash(size_t new_size) {
-    if (new_size < m_mtable_size) throw std::out_of_range("Invalid new size.");
+bool DictHTC<Key, Value, Hasher>::rehash(size_t new_size) {
+    if (new_size < m_table_size) return false;
     
     new_size = find_next_prime(new_size);
 
-    size_t old_size = m_mtable_size;
-    m_mtable_size = new_size;
+    size_t old_size = m_table_size;
+    m_table_size = new_size;
     std::vector<std::list<std::pair<Key, Value>>> new_table(new_size);
     
     for (auto &l : m_table) {
         for (auto &k : l) {
-            size_t new_position = hash_key(k.first);
+            size_t new_position = hash_code(k.first);
             new_table[new_position].push_back({k.first, k.second});
         }
     }
 
     m_table = new_table;
+    return true;
 }
 
 template <typename Key, typename Value, typename Hasher>
-size_t DictHTC<Key, Value, Hasher>::hash_key(const Key& k) {
-    return hasher(k) % m_mtable_size;
+bool DictHTC<Key, Value, Hasher>::rehash_down(size_t newSize) {
+    if (newSize == 0) return false;
+    
+    std::vector<std::list<std::pair<Key, Value>>> new_table;
+    m_table_size = find_next_prime(newSize);
+    new_table.resize(m_table_size);
+
+    m_table_length = 0;
+
+    for (auto &l : m_table) {
+        for (auto &k : l) {
+            size_t new_position = hash_code(k.first);
+            new_table[new_position].push_back({k.first, k.second});
+        }
+    }
+
+    m_table = new_table;
+
+    return true;
+
+}
+
+template <typename Key, typename Value, typename Hasher>
+size_t DictHTC<Key, Value, Hasher>::hash_code(const Key& k) {
+    return hasher(k) % m_table_size;
+}
+
+template <typename Key, typename Value, typename Hasher>
+SearchResultHTC DictHTC<Key, Value, Hasher>::search_for(const Key& key) {
+    size_t table_pos = hash_code(key);
+    size_t list_pos = 0;
+
+    for (auto &k : m_table[table_pos]) {
+        if (k.first == key)
+            return {true, table_pos, list_pos};
+        list_pos++;
+    }
+
+    return {false, table_pos, list_pos};
 }
 
 template <typename Key, typename Value, typename Hasher>
 Value& DictHTC<Key, Value, Hasher>::get(const Key& key) {
-    size_t pos = hash_key(key);
+    float load_factor = (float) (m_table_length + 1) / m_table_size;
 
-    for (auto &k : m_table[pos]) {
-        if (k.first == key) {
-            return k.second;
-        }
+    SearchResultHTC result = search_for(key);
+
+    if (!result.found) {
+        if (load_factor > m_max_load_factor) {
+            rehash(m_table_size * 2);
+            result = search_for(key);
+        } 
+
+        m_table[result.m_table_pos].push_back({key, 0});
+        m_table_length++;
     }
 
-    throw std::out_of_range("Key not found.");
+    auto &bucket = m_table[result.m_table_pos];
+
+    auto it = std::next(bucket.begin(), result.list_pos);
+
+    return it->second;
+    
 }
 
 template <typename Key, typename Value, typename Hasher>
-Value& DictHTC<Key, Value, Hasher>::operator[](Key key) {
-    size_t pos = hash_key(key);
-
-    for (auto &k : m_table[pos]) {
-        if (k.first == key) {
-            return k.second;
-        }
-    }
-
-    throw std::out_of_range("Key not found.");
+Value& DictHTC<Key, Value, Hasher>::operator[](const Key& key) {
+    return get(key);
 }
 
 template <typename Key, typename Value, typename Hasher>
 size_t DictHTC<Key, Value, Hasher>::length() {
-    return m_total_elements;
+    return m_table_length;
 }
 
 template <typename Key, typename Value, typename Hasher>
 bool DictHTC<Key, Value, Hasher>::update(const Key& key, const Value& newValue) {
-    size_t pos = hash_key(key);
-    for (auto &k : m_table[pos]) {
-        if (k.first == key) {
-            k.second = newValue;
-            return true;
+    SearchResultHTC result = search_for(key);
+
+    if (result.found) {
+        for (auto &k : m_table[result.m_table_pos]) {
+            if (k.first == key) {
+                k.second = newValue;
+                return true;
+            }
         }
     }
+
     return false;
 }
 
 template <typename Key, typename Value, typename Hasher>
 bool DictHTC<Key, Value, Hasher>::contains(const Key& key) {
-    for (size_t i = 0; i < m_mtable_size; i++) {
-        for (auto &k : m_table[i]) {
-            if (k.first == key) return true;
-        }
-    }
-    return false;
+    SearchResultHTC result = search_for(key);
+
+    return result.found;
 }
 
 template <typename Key, typename Value, typename Hasher>
 void DictHTC<Key, Value, Hasher>::insert(const Key& key, const Value& newValue) {
-    if (!update(key, newValue)) {
-        if (((float) m_total_elements / m_mtable_size) > m_max_load_factor) {
-            rehash(m_mtable_size * 2);
-        }
-
-        size_t pos = hash_key(key);
-        m_table[pos].push_back({key, newValue});
-        m_total_elements++;
-
-    }
+    (*this)[key] = newValue;
 }
 
-template <typename Key, typename Value, typename Hasher>
-void DictHTC<Key, Value, Hasher>::insert_word(const Key& key) {
-    if (contains(key)) {
-        get(key) += 1;
-        return;
-    }
-    insert(key, 1);
-}
 
 template <typename Key, typename Value, typename Hasher>
 void DictHTC<Key, Value, Hasher>::remove(const Key& key) {
-    size_t pos = hash_key(key);
+    if (((float) m_table_length / m_table_size) < 0.2) {
+        rehash_down(m_table_size / 2);
+    }
+    
+    SearchResultHTC result = search_for(key);
+    size_t pos = hash_code(key);
 
-    for (auto it = m_table[pos].begin(); it != m_table[pos].end(); ++it) {
-        if (it->first == key) {
-            m_table[pos].erase(it);
-            m_total_elements--;
-            return;
+    if (result.found) {
+        for (auto it = m_table[result.m_table_pos].begin(); it != m_table[result.m_table_pos].end(); ++it) {
+            if (it->first == key) {
+                m_table[result.m_table_pos].erase(it);
+                m_table_length--;
+                return;
+            }
         }
+
     }
 }
 
@@ -147,7 +180,10 @@ void DictHTC<Key, Value, Hasher>::clear() {
     for (auto &k : m_table) {
         k.clear();
     }
-    m_total_elements = 0;
+
+    m_table_size = find_next_prime(12);
+    m_table.resize(m_table_size);
+    m_table_length = 0;
 }
 
 template <typename Key, typename Value, typename Hasher>
@@ -155,9 +191,10 @@ int DictHTC<Key, Value, Hasher>::find_next_prime(int num) {
     int aux = num + 1;
 
     while (true) {
+        int aux_sqrt = std::sqrt(aux);
         bool is_prime = true;
 
-        for (int i = 2; i <= std::sqrt(aux); i++) {
+        for (int i = 2; i <= aux_sqrt; i++) {
             if (aux % i == 0) {
                 is_prime = false;
                 break;
@@ -172,7 +209,7 @@ int DictHTC<Key, Value, Hasher>::find_next_prime(int num) {
 
 template <typename Key, typename Value, typename Hasher>
 size_t DictHTC<Key, Value, Hasher>::table_size() {
-    return m_mtable_size;
+    return m_table_size;
 }
 
 
@@ -190,7 +227,7 @@ void DictHTC<Key, Value, Hasher>::Iterator::advance_to_valid_bucket() {
 }
 
 template <typename Key, typename Value, typename Hasher>
-DictHTC<Key, Value, Hasher>::Iterator::Iterator(DictHTC *d, size_t b) {
+DictHTC<Key, Value, Hasher>::Iterator::Iterator(DictHTC<Key, Value, Hasher> *d, size_t b) {
     dict = d;
     bucket = b;
     if (bucket < dict->m_table.size()) {
