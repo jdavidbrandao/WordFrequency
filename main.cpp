@@ -9,6 +9,7 @@
 
 #include <iostream>
 #include <string>
+#include <chrono>
 
 #include "reader/reader.h"
 #include "writer/writer.h"
@@ -65,6 +66,10 @@ int main(int argc, char* argv[]){
     if(modo == "-AVL"){
         dictAVL<std::string, int> dict;
 
+        auto inicio = std::chrono::high_resolution_clock::now();
+        
+        // Lê todas as linhas do arquivo e agrupa palavra por palavra,
+        // incrementando a frequência no dicionário ou inserindo com valor 1
         for(const std::string& linha : linhas) {
             std::vector<std::string> palavras = reader.get_words_from_line(linha);
             for(const std::string& palavra : palavras) {
@@ -76,7 +81,16 @@ int main(int argc, char* argv[]){
             }
         }
 
+        auto fim = std::chrono::high_resolution_clock::now();
+        auto duracao = std::chrono::duration_cast<std::chrono::milliseconds>(fim - inicio);
+
+        std::cout << "Rotacoes AVL: " << dict.getRotacoes() << std::endl;
+        std::cout << "Tempo AVL: " << duracao.count() << " ms" << std::endl;
+
         Writer writer("saida_avl.csv", {"palavra", "frequencia"});
+        
+        // Percorre o dicionário em ordem alfabética
+        // e escreve cada par palavra-frequência no CSV de saída
         for(auto it = dict.begin(); it != dict.end(); ++it) {
             auto& par = *it;
             writer.append_pair(par.first, std::to_string(par.second));
@@ -84,6 +98,10 @@ int main(int argc, char* argv[]){
     }else if(modo == "-RB"){
         dictRB<std::string, int> dict;
 
+        auto inicio = std::chrono::high_resolution_clock::now();
+
+        // Lê todas as linhas do arquivo e agrupa palavra por palavra,
+        // incrementando a frequência no dicionário ou inserindo com valor 1
         for(const std::string& linha : linhas) {
             std::vector<std::string> palavras = reader.get_words_from_line(linha);
             for(const std::string& palavra : palavras) {
@@ -95,7 +113,16 @@ int main(int argc, char* argv[]){
             }
         }
 
+        auto fim = std::chrono::high_resolution_clock::now();
+        auto duracao = std::chrono::duration_cast<std::chrono::milliseconds>(fim - inicio);
+
+        std::cout << "Rotacoes RB: " << dict.getRotacoes() << std::endl;
+        std::cout << "Tempo RB: " << duracao.count() << " ms" << std::endl;
+
         Writer writer("saida_rb.csv", {"palavra", "frequencia"});
+        
+        // Percorre o dicionário em ordem alfabética
+        // e escreve cada par palavra-frequência no CSV de saída
         for(auto it = dict.begin(); it != dict.end(); ++it) {
             auto& par = *it;
             writer.append_pair(par.first, std::to_string(par.second));

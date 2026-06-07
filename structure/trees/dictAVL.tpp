@@ -42,6 +42,12 @@ V& dictAVL<K, V>::get(const K& key) {
     throw std::runtime_error("Key not found");
 }
 
+// Retorna número de rotações necessárias para formar a árvore
+template <typename K, typename V>
+size_t dictAVL<K, V>::getRotacoes() { 
+    return rotacoes; 
+}
+
 // Retorna o número de elementos existentes
 template <typename K, typename V>
 size_t dictAVL<K, V>::length() {
@@ -239,6 +245,7 @@ void dictAVL<K, V>::clear() {
     }
     root = nullptr;
     size = 0;
+    rotacoes = 0;
 }
 
 // Empilha o nó atual e todos os seus descendentes à esquerda
@@ -323,6 +330,7 @@ int dictAVL<K, V>::balance(NodeAVL<K, V>* node) {
 // Realiza a rotação simples à direita
 template <typename K, typename V>
 NodeAVL<K, V>* dictAVL<K, V>::rotateRight(NodeAVL<K, V>* node) {
+    rotacoes++;
     NodeAVL<K, V>* newRoot = node->left;
     node->left = newRoot->right;
     newRoot->right = node;
@@ -336,6 +344,7 @@ NodeAVL<K, V>* dictAVL<K, V>::rotateRight(NodeAVL<K, V>* node) {
 // Realiza a rotação simples à esquerda
 template <typename K, typename V>
 NodeAVL<K, V>* dictAVL<K, V>::rotateLeft(NodeAVL<K, V>* node) {
+    rotacoes++;
     NodeAVL<K, V>* newRoot = node->right;
     node->right = newRoot->left;
     newRoot->left = node;
