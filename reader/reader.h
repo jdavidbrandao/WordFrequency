@@ -14,22 +14,28 @@
 #include <string>
 #include <iostream>
 #include <regex>
+#include <fstream>
+#include <sstream>
 
 class Reader {
     private:
+        std::ifstream file;
         std::string file_path;
-        std::vector<std::string> lines;
-        size_t lines_vec_size;
-        size_t pos;
 
-        std::string normalize_word(std::string word) const;
-        void readlines(void);
+        std::string current_line;
+        std::vector<std::string> current_words;
 
+        std::string normalize_word(const std::string& word) const;
+        
     public:
-        Reader(std::string file_path) : file_path(file_path) {};
-        std::vector<std::string> get_lines();
-        std::vector<std::string> get_words_from_line(std::string line);
-        size_t size();
+        Reader(const std::string& file_path);
+        
+        bool nextLine();
+        std::string& getLine();
+        std::vector<std::string>& getWords();
+
 };
+
+#include "reader.tpp"
 
 #endif
