@@ -123,7 +123,7 @@ class DictHTO : public dictionary <Key, Value> {
 
         // Métodos pra obter as métricas
         int get_rehashing_counter();
-        int get_colisions_counter();
+        int get_collision_counter();
 };
 
 

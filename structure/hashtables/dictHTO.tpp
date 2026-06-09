@@ -311,7 +311,7 @@ int DictHTO<Key, Value, Hasher>::get_rehashing_counter() {
 }
 
 template <typename Key, typename Value, typename Hasher>
-int DictHTO<Key, Value, Hasher>::get_colisions_counter() {
+int DictHTO<Key, Value, Hasher>::get_collision_counter() {
     return this->colisions_counter;
 }
 
