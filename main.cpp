@@ -169,7 +169,7 @@ int main(int argc, char* argv[]){
         auto duracao = std::chrono::duration_cast<std::chrono::milliseconds>(fim - inicio);
 
         std::cout << "Numero de rehashes: " << hash_table.get_rehashing_counter() << std::endl;
-        std::cout << "Numero de colisoes: " << hash_table.get_colisions_counter() << std::endl;
+        std::cout << "Numero de colisoes: " << hash_table.get_collision_counter() << std::endl;
         
         std::cout << "Tempo RB: " << duracao.count() << " ms" << std::endl;
 
