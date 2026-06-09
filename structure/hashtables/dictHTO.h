@@ -19,18 +19,21 @@
 #include "../dictionary.h"
 #include "fnv1a.h"
 
+// enum que representa o Status do Bucket
 enum Status {
     EMPTY,
     ACTIVE,
     DELETED
 };
 
+// Bucket onde os valores serão armazenados
 template <typename Key, typename Value>
 struct Bucket {
     Status status;
     Key key;
     Value value;
 
+    // Se não tivermos um valor para inserir, apenas colocamos o Status
     Bucket() : status(Status::EMPTY), key(), value(){};
     Bucket(Key newkey, Value newvalue, Status newstatus) : status(newstatus), key(newkey), value(newvalue) {};
 };
@@ -117,7 +120,9 @@ class DictHTO : public dictionary <Key, Value> {
                 bool operator==(const Iterator& other) const;
         };
 
+        // Retorna iterador que aponta para o início da tabela
         Iterator begin();
+        // Retorna iterador que aponta para o fim da tabela
         Iterator end();
 
 
