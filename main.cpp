@@ -40,11 +40,11 @@ int main(int argc, char* argv[]){
         std::cout << "  Utiliza de um dicionario combinado a arvore AVL para ordenacao" << std::endl;
         std::cout << std::endl;
         std::cout << std::endl;
-        std::cout << "Arg: '-HTCee'" << std::endl << "Tabela Hash" << std::endl;
+        std::cout << "Arg: '-HTC'" << std::endl << "Tabela Hash" << std::endl;
         std::cout << "  Utiliza de um dicionario combinado a uma Tabela Hash com " << std::endl << "  tratamento de coalisao por encadeamento exterior para ordenacao" << std::endl;
         std::cout << std::endl;
         std::cout << std::endl;
-        std::cout << "Arg: '-HTCea'" << std::endl << "Tabela Hash com tratamento de coalisao por enderecamento aberto" << std::endl;
+        std::cout << "Arg: '-HTO'" << std::endl << "Tabela Hash com tratamento de coalisao por enderecamento aberto" << std::endl;
         std::cout << "  Utiliza de um dicionario combinado a uma Tabela Hash com " << std::endl << "  tratamento de coalisao por enderecamento aberto para ordenacao" << std::endl;
         std::cout << std::endl;
         std::cout << std::endl;
@@ -125,7 +125,7 @@ int main(int argc, char* argv[]){
             auto& par = *it;
             writer.append_pair(par.first, std::to_string(par.second));
         }
-    }else if(modo == "-HTCee"){
+    }else if(modo == "-HTC"){
         DictHTC<std::string, int> hash_table;
 
         auto inicio = std::chrono::high_resolution_clock::now();
@@ -141,7 +141,7 @@ int main(int argc, char* argv[]){
         std::cout << "Numero de rehashes: " << hash_table.get_rehashes_counter() << std::endl;
         std::cout << "Numero de colisoes: " << hash_table.get_collision_counter() << std::endl;
 
-        std::cout << "Tempo RB: " << duracao.count() << " ms" << std::endl;
+        std::cout << "Tempo HTC: " << duracao.count() << " ms" << std::endl;
 
         Writer writer("saida_htc.csv", {"palavra", "frequencia"});
 
@@ -155,7 +155,7 @@ int main(int argc, char* argv[]){
         hash_table.clear();
 
         
-    }else if(modo == "-HTCea"){
+    }else if(modo == "-HTO"){
         DictHTO<std::string, int> hash_table;
 
         auto inicio = std::chrono::high_resolution_clock::now();
@@ -171,7 +171,7 @@ int main(int argc, char* argv[]){
         std::cout << "Numero de rehashes: " << hash_table.get_rehashing_counter() << std::endl;
         std::cout << "Numero de colisoes: " << hash_table.get_collision_counter() << std::endl;
         
-        std::cout << "Tempo RB: " << duracao.count() << " ms" << std::endl;
+        std::cout << "Tempo HTO: " << duracao.count() << " ms" << std::endl;
 
         Writer writer("saida_hto.csv", {"palavra", "frequencia"});
 
