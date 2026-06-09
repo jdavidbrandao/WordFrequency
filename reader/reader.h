@@ -16,6 +16,7 @@
 #include <regex>
 #include <fstream>
 #include <sstream>
+#include <boost/locale.hpp>
 
 class Reader {
     private:
@@ -24,6 +25,8 @@ class Reader {
 
         std::string current_line;
         std::vector<std::string> current_words;
+
+        std::locale loc;
 
         std::string normalize_word(const std::string& word) const;
         

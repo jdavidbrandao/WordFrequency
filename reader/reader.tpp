@@ -1,5 +1,5 @@
 /**
- * @file dictRB.h
+ * @file reader.tpp
  * @author João David Brandão de Araújo, João Eduardo Rabelo de Medeiros
  * @brief Implementação das funções do leitor .txt
  * @date 2026.1
@@ -13,25 +13,33 @@
 #include "reader.h"
 
 Reader::Reader(const std::string& file_path) {
+    boost::locale::generator gen;
+    this->loc = gen("");
     this->file_path = file_path;
     this->file.open(file_path);
 }
 
 bool is_valid_word(const std::string& word) {
-    static const std::regex pattern(R"(\b[a-zA-Z]+(?:-[a-zA-Z]+)*\b)");
+
+    static const std::regex pattern(R"([A-Za-zÀ-ÖØ-öø-ÿ]+(?:-[A-Za-zÀ-ÖØ-öø-ÿ]+)*)"); 
+    //static const std::regex pattern(R"(\b[a-zA-Z]+(?:-[a-zA-Z]+)*\b)");
     
     return std::regex_match(word, pattern);
 }
 
 std::string Reader::normalize_word(const std::string& word) const {
-    if (!is_valid_word(word)) 
+    std::string buffer = word;
+    
+    if (!buffer.empty() && std::ispunct(static_cast<unsigned char>(buffer.front())))
+        buffer.erase(buffer.begin());
+
+    if (!buffer.empty() && std::ispunct(static_cast<unsigned char>(buffer.back())))
+        buffer.pop_back();
+    
+    if (!is_valid_word(buffer)) 
         return "";
 
-    std::string buffer = word;
-
-    for (char& c : buffer) {
-        c = std::tolower(static_cast<const char>(c));
-    }
+    buffer = boost::locale::to_lower(buffer, loc);
 
     return buffer;
 }
@@ -63,6 +71,5 @@ std::string& Reader::getLine() {
 std::vector<std::string>& Reader::getWords() {
     return current_words;
 }
-
 
 #endif
