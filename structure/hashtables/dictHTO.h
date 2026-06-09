@@ -57,23 +57,29 @@ class DictHTO : public dictionary <Key, Value> {
 
         // Variáveis para coleta de métricas
 
-        int rehash_counter;
-        int colisions_counter;
+        int rehash_counter; // Contador de rehash
+        int colisions_counter; // Contador de colisões
 
-
+        // Encontra próximo numero primo
         int find_next_prime(int num);
 
+        // Funções de hashing (Hashing Duplo)
         size_t hash1(const Key& key);
         size_t hash2(const Key& key);
         size_t hash_code(const Key& key, size_t i);
         
+        // Busca por posição para inserção
         SearchResult search_for(const Key& key);
+
+        // Calcula o load factor
         float max_load_factor(size_t table_length);
 
+        // Métodos de rehash, para aumentar e diminuir o tamanho da tabela
         bool rehash(size_t newSize);
         bool rehash_down(size_t newSize);
 
     public:
+        // Construtor do dicionário
         DictHTO(float max_load_factor = 0.4);
 
         // Cria uma instância vazia do dicionário
