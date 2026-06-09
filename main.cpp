@@ -16,6 +16,8 @@
 #include "structure/dictionary.h"
 #include "structure/trees/dictAVL.h"
 #include "structure/trees/dictRB.h"
+#include "structure/hashtables/dictHTC.h"
+#include "structure/hashtables/dictHTO.h"
 
 int main(int argc, char* argv[]){
     // Guia para uso
@@ -60,7 +62,6 @@ int main(int argc, char* argv[]){
     std::string arquivo = argv[2];
 
     Reader reader(arquivo);
-    std::vector<std::string> linhas = reader.get_lines();
     
     //Inicializacao da execucao do programa a partir do modo escolhido
     if(modo == "-AVL"){
@@ -70,16 +71,15 @@ int main(int argc, char* argv[]){
         
         // Lê todas as linhas do arquivo e agrupa palavra por palavra,
         // incrementando a frequência no dicionário ou inserindo com valor 1
-        for(const std::string& linha : linhas) {
-            std::vector<std::string> palavras = reader.get_words_from_line(linha);
-            for(const std::string& palavra : palavras) {
+    
+        for(const std::string& palavra : reader.getWords()) {
                 if(palavra.empty()) continue;
                 if(dict.contains(palavra))
                     dict.update(palavra, dict.get(palavra) + 1);
                 else
                     dict.insert(palavra, 1);
-            }
         }
+        
 
         auto fim = std::chrono::high_resolution_clock::now();
         auto duracao = std::chrono::duration_cast<std::chrono::milliseconds>(fim - inicio);
@@ -102,16 +102,14 @@ int main(int argc, char* argv[]){
 
         // Lê todas as linhas do arquivo e agrupa palavra por palavra,
         // incrementando a frequência no dicionário ou inserindo com valor 1
-        for(const std::string& linha : linhas) {
-            std::vector<std::string> palavras = reader.get_words_from_line(linha);
-            for(const std::string& palavra : palavras) {
+        for(const std::string& palavra : reader.getWords()) {
                 if(palavra.empty()) continue;
                 if(dict.contains(palavra))
                     dict.update(palavra, dict.get(palavra) + 1);
                 else
                     dict.insert(palavra, 1);
-            }
         }
+        
 
         auto fim = std::chrono::high_resolution_clock::now();
         auto duracao = std::chrono::duration_cast<std::chrono::milliseconds>(fim - inicio);
@@ -128,9 +126,61 @@ int main(int argc, char* argv[]){
             writer.append_pair(par.first, std::to_string(par.second));
         }
     }else if(modo == "-HTCee"){
+        DictHTC<std::string, int> hash_table;
+
+        auto inicio = std::chrono::high_resolution_clock::now();
+        while(reader.nextLine()) {
+            for (std::string& word : reader.getWords()) {
+                hash_table[word]++;
+            }
+        }
+
+        auto fim = std::chrono::high_resolution_clock::now();
+        auto duracao = std::chrono::duration_cast<std::chrono::milliseconds>(fim - inicio);
+
+        std::cout << "Numero de rehashes: " << hash_table.get_rehashes_counter() << std::endl;
+        std::cout << "Numero de colisoes: " << hash_table.get_collision_counter() << std::endl;
+
+        std::cout << "Tempo RB: " << duracao.count() << " ms" << std::endl;
+
+        Writer writer("saida_htc.csv", {"palavra", "frequencia"});
+
+        for (auto &k : hash_table) {
+            std::string word = k.first;
+            int frequency = k.second;
+
+            writer.append_pair(word, std::to_string(frequency));
+        }
+
+        hash_table.clear();
+
         
     }else if(modo == "-HTCea"){
+        DictHTO<std::string, int> hash_table;
+
+        auto inicio = std::chrono::high_resolution_clock::now();
+        while(reader.nextLine()) {
+            for (std::string& word : reader.getWords()) {
+                hash_table[word]++;
+            }
+        }
+
+        auto fim = std::chrono::high_resolution_clock::now();
+        auto duracao = std::chrono::duration_cast<std::chrono::milliseconds>(fim - inicio);
+
+        std::cout << "Numero de rehashes: " << hash_table.get_rehashing_counter() << std::endl;
+        std::cout << "Numero de colisoes: " << hash_table.get_colisions_counter() << std::endl;
         
+        std::cout << "Tempo RB: " << duracao.count() << " ms" << std::endl;
+
+        Writer writer("saida_hto.csv", {"palavra", "frequencia"});
+
+        for (auto &k : hash_table) {
+            writer.append_pair(k.key, std::to_string(k.value));
+        }
+
+        hash_table.clear();
+
     }else{
         std::cout << "Modo incorreto atribuido" << std::endl;
         return 1;

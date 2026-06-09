@@ -21,6 +21,9 @@ DictHTC<Key, Value, Hasher>::DictHTC(float max_load_factor) {
     m_table_size = find_next_prime(12);
     m_table.resize(m_table_size);
     m_table_length = 0;
+
+    rehashes_counter = 0;
+    collision_counter = 0;
 }
 
 template <typename Key, typename Value, typename Hasher>
@@ -46,6 +49,8 @@ bool DictHTC<Key, Value, Hasher>::rehash(size_t new_size) {
     }
 
     m_table = new_table;
+    rehashes_counter++;
+
     return true;
 }
 
@@ -67,6 +72,7 @@ bool DictHTC<Key, Value, Hasher>::rehash_down(size_t newSize) {
     }
 
     m_table = new_table;
+    rehashes_counter++;
 
     return true;
 
@@ -102,6 +108,10 @@ Value& DictHTC<Key, Value, Hasher>::get(const Key& key) {
             rehash(m_table_size * 2);
             result = search_for(key);
         } 
+
+        if (!m_table[result.m_table_pos].empty()) {
+            collision_counter++;
+        }
 
         m_table[result.m_table_pos].push_back({key, 0});
         m_table_length++;
@@ -210,6 +220,16 @@ int DictHTC<Key, Value, Hasher>::find_next_prime(int num) {
 template <typename Key, typename Value, typename Hasher>
 size_t DictHTC<Key, Value, Hasher>::table_size() {
     return m_table_size;
+}
+
+template <typename Key, typename Value, typename Hasher>
+int DictHTC<Key, Value, Hasher>::get_rehashes_counter() {
+    return this->rehashes_counter;
+}
+
+template <typename Key, typename Value, typename Hasher>
+int DictHTC<Key, Value, Hasher>::get_collision_counter() {
+    return this->collision_counter;
 }
 
 

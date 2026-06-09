@@ -34,6 +34,9 @@ class DictHTC : public dictionary<Key, Value> {
         float m_max_load_factor;
         Hasher hasher;
 
+        // metricas
+        int rehashes_counter;
+        int collision_counter;
         
         size_t hash_code(const Key& k);
         
@@ -86,6 +89,9 @@ class DictHTC : public dictionary<Key, Value> {
 
         void remove(const Key& key) override;
         void clear() override;
+
+        int get_rehashes_counter();
+        int get_collision_counter();
 
         ~DictHTC() = default;
 };

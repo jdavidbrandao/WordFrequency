@@ -7,6 +7,9 @@
  * @copyright Copyright (c) 2026
  */
 
+#ifndef WRITER_TPP
+#define WRITER_TPP
+
 #include "writer.h"
 
 Writer::Writer(std::string file_path, std::vector<std::string> columns_titles) {
@@ -73,3 +76,5 @@ void Writer::file_exists() {
         return;
     }
 }
+
+#endif

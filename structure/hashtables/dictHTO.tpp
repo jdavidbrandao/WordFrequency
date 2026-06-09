@@ -21,8 +21,9 @@ DictHTO<Key, Value, Hasher>::DictHTO(float max_load_factor) {
     this->m_table_size = find_next_prime(12);
     this->m_table.resize(m_table_size);
     this->m_table_length = 0;
+
     this->rehash_counter = 0;
-    this->max_table_size = m_table_size;
+    this->colisions_counter = 0;
 }
 
 // Cria uma instância vazia do dicionário
@@ -51,7 +52,6 @@ bool DictHTO<Key, Value, Hasher>::rehash(size_t newSize) {
             insert(old_table[i].key, old_table[i].value);
     }
 
-    this->max_table_size = m_table_size;
     this->rehash_counter++;
     
     return true;
@@ -77,7 +77,6 @@ bool DictHTO<Key, Value, Hasher>::rehash_down(size_t newSize) {
             insert(old_table[i].key, old_table[i].value);
     }
 
-    this->max_table_size = m_table_size;
     this->rehash_counter++;
     
     return true;
@@ -112,6 +111,7 @@ SearchResult DictHTO<Key, Value, Hasher>::search_for(const Key& key) {
         size_t pos = hash_code(key, i);
 
         if (m_table[pos].status == Status::ACTIVE) {
+            colisions_counter++;
             if (m_table[pos].key == key) {
                 return {true, pos};
             }
@@ -311,8 +311,8 @@ int DictHTO<Key, Value, Hasher>::get_rehashing_counter() {
 }
 
 template <typename Key, typename Value, typename Hasher>
-int DictHTO<Key, Value, Hasher>::get_max_table_size() {
-    return this->max_table_size;
+int DictHTO<Key, Value, Hasher>::get_colisions_counter() {
+    return this->colisions_counter;
 }
 
 
