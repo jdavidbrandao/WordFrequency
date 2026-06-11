@@ -176,7 +176,7 @@ size_t DictHTC<Key, Value>::table_size() {
 }
 
 
-
+// Implementação das funções do Iterador
 
 template <typename Key, typename Value>
 void DictHTC<Key, Value>::Iterator::advance_to_valid_bucket() {
