@@ -57,15 +57,15 @@ bool DictHTO<Key, Value, Hasher>::rehash(size_t newSize) {
     return true;
 
 }
-
 template <typename Key, typename Value, typename Hasher>
 bool DictHTO<Key, Value, Hasher>::rehash_down(size_t newSize) {
     if (newSize == 0) return false;
 
     std::vector<Bucket<Key, Value>> old_table = m_table;
     size_t oldSize = m_table_size;
-    
+
     std::vector<Bucket<Key, Value>> newTable;
+    
     m_table_size = find_next_prime(newSize);
     newTable.resize(m_table_size);
 
