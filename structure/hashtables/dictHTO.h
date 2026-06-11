@@ -47,6 +47,11 @@ class DictHTO : public dictionary <Key, Value> {
 
         FNV1A Hasher;
 
+        // Variáveis para coleta de métricas
+
+        int rehash_counter;
+        int max_table_size;
+
 
         int find_next_prime(int num);
         size_t hash_code(Key key, size_t i);
@@ -102,6 +107,11 @@ class DictHTO : public dictionary <Key, Value> {
 
         Iterator begin();
         Iterator end();
+
+
+        // Métodos pra obter as métricas
+        int get_rehashing_counter();
+        int get_max_table_size();
 };
 
 
