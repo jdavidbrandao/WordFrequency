@@ -12,6 +12,9 @@
 
 #include "dictHTC.h"
 
+/** 
+ * @brief Construtor que inicializa a instância do dicionário
+**/
 template <typename Key, typename Value, typename Hasher>
 DictHTC<Key, Value, Hasher>::DictHTC(float max_load_factor) {
     if (max_load_factor <= 0) {
@@ -26,11 +29,24 @@ DictHTC<Key, Value, Hasher>::DictHTC(float max_load_factor) {
     collision_counter = 0;
 }
 
+/** 
+ * @brief Cria uma instância vazia do dicionário
+ *        no formato de acordo com a classe que solicitou
+ * 
+ * @return novo dicionário
+**/
 template <typename Key, typename Value, typename Hasher>
 DictHTC<Key, Value, Hasher>* DictHTC<Key, Value, Hasher>::create() {
     return new DictHTC();
 }
 
+/** 
+ * @brief Realiza o rehash da tabela, aumenta o tamanho dela
+ * 
+ * @param newSize : tamanho novo
+ * 
+ * @return verdadeiro ou falso para o sucesso do rehash
+**/
 template <typename Key, typename Value, typename Hasher>
 bool DictHTC<Key, Value, Hasher>::rehash(size_t new_size) {
     if (new_size < m_table_size) return false;
@@ -54,6 +70,13 @@ bool DictHTC<Key, Value, Hasher>::rehash(size_t new_size) {
     return true;
 }
 
+/** 
+ * @brief Realiza o rehash da tabela, diminui o tamanho dela
+ * 
+ * @param newSize : tamanho novo
+ * 
+ * @return verdadeiro ou falso para o sucesso do rehash
+**/
 template <typename Key, typename Value, typename Hasher>
 bool DictHTC<Key, Value, Hasher>::rehash_down(size_t newSize) {
     if (newSize == 0) return false;
@@ -78,11 +101,26 @@ bool DictHTC<Key, Value, Hasher>::rehash_down(size_t newSize) {
 
 }
 
+/** 
+ * @brief Retorna a posição na tabela para inserir a chave
+ * 
+ * @param key : chave que queremos inserir
+ * @param i : número da tentativa
+ * 
+ * @return retorna a posição correspondente em que a chave deve ser inserida
+**/
 template <typename Key, typename Value, typename Hasher>
 size_t DictHTC<Key, Value, Hasher>::hash_code(const Key& k) {
     return hasher(k) % m_table_size;
 }
 
+/** 
+ * @brief Busca local para inserção na tabela
+ * 
+ * @param key : chave que vamos inserir
+ * 
+ * @return retorna o resultado da busca (Se a chave foi encontrada e a posição)
+**/
 template <typename Key, typename Value, typename Hasher>
 SearchResultHTC DictHTC<Key, Value, Hasher>::search_for(const Key& key) {
     size_t table_pos = hash_code(key);
@@ -97,6 +135,13 @@ SearchResultHTC DictHTC<Key, Value, Hasher>::search_for(const Key& key) {
     return {false, table_pos, list_pos};
 }
 
+/** 
+ * @brief Retorna uma referência do valor associado a chave
+ * 
+ * @param key : chave que vamos buscar ou inserir
+ * 
+ * @return retorna referência do valor encontrado ou recém inserido
+**/
 template <typename Key, typename Value, typename Hasher>
 Value& DictHTC<Key, Value, Hasher>::get(const Key& key) {
     float load_factor = (float) (m_table_length + 1) / m_table_size;
@@ -125,16 +170,37 @@ Value& DictHTC<Key, Value, Hasher>::get(const Key& key) {
     
 }
 
+/** 
+ * @brief Sobrecarga do operador [ ], retorna uma referência do valor associado a chave
+ * 
+ * @param key : chave que vamos buscar ou inserir
+ * 
+ * @return retorna referência do valor encontrado ou recém inserido
+**/
 template <typename Key, typename Value, typename Hasher>
 Value& DictHTC<Key, Value, Hasher>::operator[](const Key& key) {
     return get(key);
 }
 
+/** 
+ * @brief Retorna a quantidade de elementos alocados no dicionário
+ * 
+ * @return retorna o número de elementos que o dicionário contém
+**/
 template <typename Key, typename Value, typename Hasher>
 size_t DictHTC<Key, Value, Hasher>::length() {
     return m_table_length;
 }
 
+/** 
+ * @brief Atualiza com V newValue o valor contido na chave K key
+ *        que foi inserida como argumento
+ * 
+ * @param key : chave a ser atualizada
+ * @param newValue : valor novo da chave
+ * 
+ * @return verdadeiro ou falso
+**/
 template <typename Key, typename Value, typename Hasher>
 bool DictHTC<Key, Value, Hasher>::update(const Key& key, const Value& newValue) {
     SearchResultHTC result = search_for(key);
@@ -151,6 +217,13 @@ bool DictHTC<Key, Value, Hasher>::update(const Key& key, const Value& newValue) 
     return false;
 }
 
+/** 
+ * @brief Verifica a existência da chave K key no dicionário
+ * 
+ * @param key : chave a ser verificada
+ * 
+ * @return verdadeiro ou falso
+**/
 template <typename Key, typename Value, typename Hasher>
 bool DictHTC<Key, Value, Hasher>::contains(const Key& key) {
     SearchResultHTC result = search_for(key);
@@ -158,12 +231,23 @@ bool DictHTC<Key, Value, Hasher>::contains(const Key& key) {
     return result.found;
 }
 
+/** 
+ * @brief Insere um par chave-valor no dicionário
+ * 
+ * @param key : chave a ser inserida
+ * @param newValue : novo valor a ser inserido
+**/
 template <typename Key, typename Value, typename Hasher>
 void DictHTC<Key, Value, Hasher>::insert(const Key& key, const Value& newValue) {
-    (*this)[key] = newValue;
+    (*this)[key] = newValue; // Desrreferencia o objeto atual e então insere valor usando o operador colchetes
 }
 
-
+/** 
+ * @brief Remove elemento do dicionário
+ * 
+ * @param key : Chave a ser removida
+ * 
+**/
 template <typename Key, typename Value, typename Hasher>
 void DictHTC<Key, Value, Hasher>::remove(const Key& key) {
     if (((float) m_table_length / m_table_size) < 0.2) {
@@ -185,6 +269,10 @@ void DictHTC<Key, Value, Hasher>::remove(const Key& key) {
     }
 }
 
+/** 
+ * @brief Faz a destruição do dicionário, 
+ *        removendo todos os elementos existentes
+**/
 template <typename Key, typename Value, typename Hasher>
 void DictHTC<Key, Value, Hasher>::clear() {
     for (auto &k : m_table) {
@@ -196,6 +284,12 @@ void DictHTC<Key, Value, Hasher>::clear() {
     m_table_length = 0;
 }
 
+/** 
+ * @brief método que busca o próximo número primo
+ * 
+ * @param num : valor por onde o método vai iniciar a busca pelo próximo primo 
+ * @return proximo numero primo encontrado
+**/
 template <typename Key, typename Value, typename Hasher>
 int DictHTC<Key, Value, Hasher>::find_next_prime(int num) {
     int aux = num + 1;
@@ -217,16 +311,33 @@ int DictHTC<Key, Value, Hasher>::find_next_prime(int num) {
     }
 }
 
+/** 
+ * @brief retorna o tamanho atual da tabela
+ * 
+ * @return tamanho da tabela
+**/
 template <typename Key, typename Value, typename Hasher>
-size_t DictHTC<Key, Value, Hasher>::table_size() {
+size_t DictHTC<Key, Value, Hasher>::size() {
     return m_table_size;
 }
 
+/** 
+ * @brief Função que retorna o contador de rehashes
+ * 
+ * @return contador de rehashes
+ * 
+**/
 template <typename Key, typename Value, typename Hasher>
 int DictHTC<Key, Value, Hasher>::get_rehashes_counter() {
     return this->rehashes_counter;
 }
 
+/** 
+ * @brief Função que retorna o contador de colisões
+ * 
+ * @return contador de colisões
+ * 
+**/
 template <typename Key, typename Value, typename Hasher>
 int DictHTC<Key, Value, Hasher>::get_collision_counter() {
     return this->collision_counter;
@@ -235,6 +346,9 @@ int DictHTC<Key, Value, Hasher>::get_collision_counter() {
 
 // Implementação das funções do Iterador
 
+/** 
+ * @brief Avança para o próximo bucket válido na tabela
+**/
 template <typename Key, typename Value, typename Hasher>
 void DictHTC<Key, Value, Hasher>::Iterator::advance_to_valid_bucket() {
     while (bucket < dict->m_table.size() && dict->m_table[bucket].empty()) {
@@ -246,6 +360,7 @@ void DictHTC<Key, Value, Hasher>::Iterator::advance_to_valid_bucket() {
     }
 }
 
+// Construtor do Iterador
 template <typename Key, typename Value, typename Hasher>
 DictHTC<Key, Value, Hasher>::Iterator::Iterator(DictHTC<Key, Value, Hasher> *d, size_t b) {
     dict = d;
@@ -255,12 +370,22 @@ DictHTC<Key, Value, Hasher>::Iterator::Iterator(DictHTC<Key, Value, Hasher> *d, 
     }
 }
 
-
+/** 
+ * @brief Sobrecarga do operador * para obter um ponteiro para o bucket atual
+ * 
+ * @return ponteiro para o bucket atual
+**/
 template <typename Key, typename Value, typename Hasher>
 std::pair<Key, Value>& DictHTC<Key, Value, Hasher>::Iterator::operator*() {
     return *current;
 }
 
+/** 
+ * @brief Sobrecarga do operador ++ para avançar para o próximo elemento
+ * 
+ * @return ponteiro para o iterador atual
+ * 
+**/
 template <typename Key, typename Value, typename Hasher>
 typename DictHTC<Key, Value, Hasher>::Iterator& DictHTC<Key, Value, Hasher>::Iterator::operator++() {
     ++current;
@@ -272,6 +397,13 @@ typename DictHTC<Key, Value, Hasher>::Iterator& DictHTC<Key, Value, Hasher>::Ite
     return *this;
 }
 
+/** 
+ * @brief Sobrecarga do operador ==, compara se dois iteradores são iguais
+ * 
+ * @param other outro iterador
+ * @return resultado da comparação
+ * 
+**/
 template <typename Key, typename Value, typename Hasher>
 bool DictHTC<Key, Value, Hasher>::Iterator::operator==(const Iterator& other) const {
     if (bucket == dict->m_table.size() && other.bucket == dict->m_table.size()) return true;
@@ -279,6 +411,13 @@ bool DictHTC<Key, Value, Hasher>::Iterator::operator==(const Iterator& other) co
     return bucket == other.bucket && current == other.current;
 }
 
+/** 
+ * @brief Sobrecarga do operador !=, compara se dois iteradores são diferentes
+ * 
+ * @param other outro iterador
+ * @return resultado da comparação
+ * 
+**/
 template <typename Key, typename Value, typename Hasher>
 bool DictHTC<Key, Value, Hasher>::Iterator::operator!=(const Iterator& other) const {
     return !(*this == other);

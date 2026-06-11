@@ -313,7 +313,12 @@ void DictHTO<Key, Value, Hasher>::insert(const Key& key, const Value& newValue) 
     m_table_length++;
 }
 
-// Remove o par chave-valor a partir da K key informada
+/** 
+ * @brief Remove elemento do dicionário
+ * 
+ * @param key : Chave a ser removida
+ * 
+**/
 template <typename Key, typename Value, typename Hasher>
 void DictHTO<Key, Value, Hasher>::remove(const Key& key) {
     if (((float) m_table_length / m_table_size) < 0.2) {
@@ -328,8 +333,10 @@ void DictHTO<Key, Value, Hasher>::remove(const Key& key) {
     }
 }
 
-// Faz a destruição do dicionário, 
-// removendo todos os elementos existentes
+/** 
+ * @brief Faz a destruição do dicionário, 
+ *        removendo todos os elementos existentes
+**/
 template <typename Key, typename Value, typename Hasher>
 void DictHTO<Key, Value, Hasher>::clear() {
     m_table.clear();
