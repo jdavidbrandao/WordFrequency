@@ -126,7 +126,7 @@ void DictHTC<Key, Value>::insert_word(Key key) {
         get(key) += 1;
         return;
     }
-    insert(key, 0);
+    insert(key, 1);
 }
 
 template <typename Key, typename Value>
