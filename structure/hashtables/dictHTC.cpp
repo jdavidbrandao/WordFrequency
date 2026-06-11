@@ -1,4 +1,5 @@
 #include "../dictionary.h"
+#include <iostream>
 
 template  <typename K, typename V>
 struct Node {
@@ -27,13 +28,17 @@ class DictHTC: public dictionary{
 
         ~DictHTC();
     private:
-        
+        Node<K, V>* table;
+        size_t M;
 
+        uint64_t hash_code(K key);
+        size_t compress(uint64_t hashed_key);
 };
 
 template <typename K, typename V>
 DictHTC<K, V>::DictHTC() {
-
+    table = new Node<K, V>[32];
+    M = 32;
 }
 
 template <typename K, typename V>
@@ -43,6 +48,17 @@ DictHTC<K, V>::~DictHTC() {
 
 template <typename K, typename V>
 Node<K, V>* DictHTC<K, V>::create() {
+    table = new Node<K, V>[32];
+    M = 32;
+}
+
+template <typename K, typename V>
+uint64_t DictHTC<K, V>::hash_code(K key) {
+
+}
+
+template <typename K, typename V>
+size_t DictHTC<K, V>::compress(uint64_t hashed_key) {
 
 }
 
