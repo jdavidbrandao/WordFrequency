@@ -7,8 +7,8 @@
  * @copyright Copyright (c) 2026
  */
 
-#ifndef DICTIONARY_H
-#define DICTIONARY_H
+#ifndef DICTHTO_H
+#define DICTHTO_H
 #include <vector>
 #include <utility>
 #include <algorithm>
@@ -31,7 +31,8 @@ struct Bucket {
     Key key;
     Value value;
 
-    Bucket(newstatus = Status::EMPTY, newkey, newvalue) : status(newstatus), key(newkey), value(newvalue) {};
+    Bucket() : status(Status::EMPTY), key(), value(){};
+    Bucket(Key newkey, Value newvalue, Status newstatus) : status(newstatus), key(newkey), value(newvalue) {};
 };
 
 
@@ -54,35 +55,56 @@ class DictHTO : public dictionary <Key, Value> {
         bool rehash(size_t newSize);
 
     public:
-        DictHTO(float max_load_factor);
+        DictHTO(float max_load_factor = 0.4);
 
         // Cria uma instância vazia do dicionário
         // no formato de acordo com a classe que solicitou
-        DictHTO<Key, Value>* create();
+        DictHTO<Key, Value>* create() override;
         
         // Devolve o V value que está associado à K key informada
-        Value& get(Key key);
+        Value& get(const Key& key) override;
         Value& operator[](Key key);
 
         // Retorna a quantidade de elementos alocados no dicionário
-        size_t length();
+        size_t length() override;
+        size_t size();
         
         // Atualiza com V newValue o valor contido na chave K key
         // que foi inserida como argumento
-        bool update(Key key, Value newValue);
+        bool update(const Key& key, const Value& newValue) override;
 
         // Verifica a existência da chave K key
-        bool contains(Key key);
+        bool contains(const Key& key) override;
 
         // Insere um par chave-valor no dicionário
-        void insert(Key key, Value newValue);
+        void insert(const Key& key, const Value& newValue) override;
 
         // Remove o par chave-valor a partir da K key informada
-        void remove(Key key);
+        void remove(const Key& key) override;
 
         // Faz a destruição do dicionário, 
         // removendo todos os elementos existentes
-        void clear();
+        void clear() override;
 
+        class Iterator {
+            private:
+                Bucket<Key, Value> *ptr;
+                Bucket<Key, Value> *ptr_end;
+
+            public:
+                Iterator(Bucket<Key, Value> *bucket, Bucket<Key, Value> *end_bucket) : ptr(bucket), ptr_end(end_bucket) {};
+
+                Bucket<Key, Value>& operator*();
+                Iterator& operator++();
+                bool operator!=(const Iterator& other) const;
+                bool operator==(const Iterator& other) const;
+        };
+
+        Iterator begin();
+        Iterator end();
 };
+
+
+#include "dictHTO.tpp"
+
 #endif

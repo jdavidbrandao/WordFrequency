@@ -37,9 +37,9 @@ class DictHTC : public dictionary<Key, Value> {
     public:
         DictHTC(float max_load_factor = 0.7);
 
-        dictionary<Key, Value>* create();
+        dictionary<Key, Value>* create() override;
 
-        Value& get(Key key);
+        Value& get(const Key& key) override;
         Value& operator[](Key key);
 
         // iterator
@@ -66,17 +66,17 @@ class DictHTC : public dictionary<Key, Value> {
         Iterator begin();
         Iterator end();
 
-        size_t length();
+        size_t length() override;
         size_t table_size();
         
-        bool update(Key key, Value newValue);
-        bool contains(Key key);
+        bool update(const Key& key, const Value& newValue) override;
+        bool contains(const Key& key) override;
 
-        void insert(Key key, Value newValue);
-        void insert_word(Key key);
+        void insert(const Key& key, const Value& newValue) override;
+        void insert_word(const Key& key);
 
-        void remove(Key key);
-        void clear();
+        void remove(const Key& key) override;
+        void clear() override;
 
         ~DictHTC() = default;
 };
