@@ -12,8 +12,8 @@
 
 #include "dictHTC.h"
 
-template <typename Key, typename Value>
-DictHTC<Key, Value>::DictHTC(float max_load_factor) {
+template <typename Key, typename Value, typename Hasher>
+DictHTC<Key, Value, Hasher>::DictHTC(float max_load_factor) {
     if (max_load_factor <= 0) {
         throw std::runtime_error("max load factor cannot be equals or above 0.");
     }
@@ -23,13 +23,13 @@ DictHTC<Key, Value>::DictHTC(float max_load_factor) {
     m_total_elements = 0;
 }
 
-template <typename Key, typename Value>
-dictionary<Key, Value>* DictHTC<Key, Value>::create() {
+template <typename Key, typename Value, typename Hasher>
+DictHTC<Key, Value, Hasher>* DictHTC<Key, Value, Hasher>::create() {
     return new DictHTC();
 }
 
-template <typename Key, typename Value>
-void DictHTC<Key, Value>::rehash(size_t new_size) {
+template <typename Key, typename Value, typename Hasher>
+void DictHTC<Key, Value, Hasher>::rehash(size_t new_size) {
     if (new_size < m_mtable_size) throw std::out_of_range("Invalid new size.");
     
     new_size = find_next_prime(new_size);
@@ -48,13 +48,13 @@ void DictHTC<Key, Value>::rehash(size_t new_size) {
     m_table = new_table;
 }
 
-template <typename Key, typename Value>
-size_t DictHTC<Key, Value>::hash_key(const Key& k) {
-    return Hasher(k) % m_mtable_size;
+template <typename Key, typename Value, typename Hasher>
+size_t DictHTC<Key, Value, Hasher>::hash_key(const Key& k) {
+    return hasher(k) % m_mtable_size;
 }
 
-template <typename Key, typename Value>
-Value& DictHTC<Key, Value>::get(const Key& key) {
+template <typename Key, typename Value, typename Hasher>
+Value& DictHTC<Key, Value, Hasher>::get(const Key& key) {
     size_t pos = hash_key(key);
 
     for (auto &k : m_table[pos]) {
@@ -66,8 +66,8 @@ Value& DictHTC<Key, Value>::get(const Key& key) {
     throw std::out_of_range("Key not found.");
 }
 
-template <typename Key, typename Value>
-Value& DictHTC<Key, Value>::operator[](Key key) {
+template <typename Key, typename Value, typename Hasher>
+Value& DictHTC<Key, Value, Hasher>::operator[](Key key) {
     size_t pos = hash_key(key);
 
     for (auto &k : m_table[pos]) {
@@ -79,13 +79,13 @@ Value& DictHTC<Key, Value>::operator[](Key key) {
     throw std::out_of_range("Key not found.");
 }
 
-template <typename Key, typename Value>
-size_t DictHTC<Key, Value>::length() {
+template <typename Key, typename Value, typename Hasher>
+size_t DictHTC<Key, Value, Hasher>::length() {
     return m_total_elements;
 }
 
-template <typename Key, typename Value>
-bool DictHTC<Key, Value>::update(const Key& key, const Value& newValue) {
+template <typename Key, typename Value, typename Hasher>
+bool DictHTC<Key, Value, Hasher>::update(const Key& key, const Value& newValue) {
     size_t pos = hash_key(key);
     for (auto &k : m_table[pos]) {
         if (k.first == key) {
@@ -96,8 +96,8 @@ bool DictHTC<Key, Value>::update(const Key& key, const Value& newValue) {
     return false;
 }
 
-template <typename Key, typename Value>
-bool DictHTC<Key, Value>::contains(const Key& key) {
+template <typename Key, typename Value, typename Hasher>
+bool DictHTC<Key, Value, Hasher>::contains(const Key& key) {
     for (size_t i = 0; i < m_mtable_size; i++) {
         for (auto &k : m_table[i]) {
             if (k.first == key) return true;
@@ -106,8 +106,8 @@ bool DictHTC<Key, Value>::contains(const Key& key) {
     return false;
 }
 
-template <typename Key, typename Value>
-void DictHTC<Key, Value>::insert(const Key& key, const Value& newValue) {
+template <typename Key, typename Value, typename Hasher>
+void DictHTC<Key, Value, Hasher>::insert(const Key& key, const Value& newValue) {
     if (!update(key, newValue)) {
         if (((float) m_total_elements / m_mtable_size) > m_max_load_factor) {
             rehash(m_mtable_size * 2);
@@ -120,8 +120,8 @@ void DictHTC<Key, Value>::insert(const Key& key, const Value& newValue) {
     }
 }
 
-template <typename Key, typename Value>
-void DictHTC<Key, Value>::insert_word(const Key& key) {
+template <typename Key, typename Value, typename Hasher>
+void DictHTC<Key, Value, Hasher>::insert_word(const Key& key) {
     if (contains(key)) {
         get(key) += 1;
         return;
@@ -129,8 +129,8 @@ void DictHTC<Key, Value>::insert_word(const Key& key) {
     insert(key, 1);
 }
 
-template <typename Key, typename Value>
-void DictHTC<Key, Value>::remove(const Key& key) {
+template <typename Key, typename Value, typename Hasher>
+void DictHTC<Key, Value, Hasher>::remove(const Key& key) {
     size_t pos = hash_key(key);
 
     for (auto it = m_table[pos].begin(); it != m_table[pos].end(); ++it) {
@@ -142,16 +142,16 @@ void DictHTC<Key, Value>::remove(const Key& key) {
     }
 }
 
-template <typename Key, typename Value>
-void DictHTC<Key, Value>::clear() {
+template <typename Key, typename Value, typename Hasher>
+void DictHTC<Key, Value, Hasher>::clear() {
     for (auto &k : m_table) {
         k.clear();
     }
     m_total_elements = 0;
 }
 
-template <typename Key, typename Value>
-int DictHTC<Key, Value>::find_next_prime(int num) {
+template <typename Key, typename Value, typename Hasher>
+int DictHTC<Key, Value, Hasher>::find_next_prime(int num) {
     int aux = num + 1;
 
     while (true) {
@@ -170,16 +170,16 @@ int DictHTC<Key, Value>::find_next_prime(int num) {
     }
 }
 
-template <typename Key, typename Value>
-size_t DictHTC<Key, Value>::table_size() {
+template <typename Key, typename Value, typename Hasher>
+size_t DictHTC<Key, Value, Hasher>::table_size() {
     return m_mtable_size;
 }
 
 
 // Implementação das funções do Iterador
 
-template <typename Key, typename Value>
-void DictHTC<Key, Value>::Iterator::advance_to_valid_bucket() {
+template <typename Key, typename Value, typename Hasher>
+void DictHTC<Key, Value, Hasher>::Iterator::advance_to_valid_bucket() {
     while (bucket < dict->m_table.size() && dict->m_table[bucket].empty()) {
         ++bucket;
     }
@@ -189,8 +189,8 @@ void DictHTC<Key, Value>::Iterator::advance_to_valid_bucket() {
     }
 }
 
-template <typename Key, typename Value>
-DictHTC<Key, Value>::Iterator::Iterator(DictHTC *d, size_t b) {
+template <typename Key, typename Value, typename Hasher>
+DictHTC<Key, Value, Hasher>::Iterator::Iterator(DictHTC *d, size_t b) {
     dict = d;
     bucket = b;
     if (bucket < dict->m_table.size()) {
@@ -199,13 +199,13 @@ DictHTC<Key, Value>::Iterator::Iterator(DictHTC *d, size_t b) {
 }
 
 
-template <typename Key, typename Value>
-std::pair<Key, Value>& DictHTC<Key, Value>::Iterator::operator*() {
+template <typename Key, typename Value, typename Hasher>
+std::pair<Key, Value>& DictHTC<Key, Value, Hasher>::Iterator::operator*() {
     return *current;
 }
 
-template <typename Key, typename Value>
-typename DictHTC<Key, Value>::Iterator& DictHTC<Key, Value>::Iterator::operator++() {
+template <typename Key, typename Value, typename Hasher>
+typename DictHTC<Key, Value, Hasher>::Iterator& DictHTC<Key, Value, Hasher>::Iterator::operator++() {
     ++current;
     if (current == dict->m_table[bucket].end()) {
         ++bucket;
@@ -215,25 +215,25 @@ typename DictHTC<Key, Value>::Iterator& DictHTC<Key, Value>::Iterator::operator+
     return *this;
 }
 
-template <typename Key, typename Value>
-bool DictHTC<Key, Value>::Iterator::operator==(const Iterator& other) const {
+template <typename Key, typename Value, typename Hasher>
+bool DictHTC<Key, Value, Hasher>::Iterator::operator==(const Iterator& other) const {
     if (bucket == dict->m_table.size() && other.bucket == dict->m_table.size()) return true;
 
     return bucket == other.bucket && current == other.current;
 }
 
-template <typename Key, typename Value>
-bool DictHTC<Key, Value>::Iterator::operator!=(const Iterator& other) const {
+template <typename Key, typename Value, typename Hasher>
+bool DictHTC<Key, Value, Hasher>::Iterator::operator!=(const Iterator& other) const {
     return !(*this == other);
 }
 
-template <typename Key, typename Value>
-typename DictHTC<Key, Value>::Iterator DictHTC<Key, Value>::begin() {
+template <typename Key, typename Value, typename Hasher>
+typename DictHTC<Key, Value, Hasher>::Iterator DictHTC<Key, Value, Hasher>::begin() {
     return Iterator(this, 0);
 }
 
-template <typename Key, typename Value>
-typename DictHTC<Key, Value>::Iterator DictHTC<Key, Value>::end() {
+template <typename Key, typename Value, typename Hasher>
+typename DictHTC<Key, Value, Hasher>::Iterator DictHTC<Key, Value, Hasher>::end() {
     return Iterator(this, m_table.size());
 }
 

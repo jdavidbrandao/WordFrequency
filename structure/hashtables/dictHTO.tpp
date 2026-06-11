@@ -11,8 +11,8 @@
 
 #include "dictHTO.h"
 
-template <typename Key, typename Value>
-DictHTO<Key, Value>::DictHTO(float max_load_factor) {
+template <typename Key, typename Value, typename Hasher>
+DictHTO<Key, Value, Hasher>::DictHTO(float max_load_factor) {
     if (max_load_factor <= 0) {
         throw std::out_of_range("Max load factor cannot be less or equal to zero.");
     }
@@ -27,13 +27,13 @@ DictHTO<Key, Value>::DictHTO(float max_load_factor) {
 
 // Cria uma instância vazia do dicionário
 // no formato de acordo com a classe que solicitou
-template <typename Key, typename Value>
-DictHTO<Key, Value>* DictHTO<Key, Value>::create() {
+template <typename Key, typename Value, typename Hasher>
+DictHTO<Key, Value, Hasher>* DictHTO<Key, Value, Hasher>::create() {
     return new DictHTO();
 }
 
-template <typename Key, typename Value>
-bool DictHTO<Key, Value>::rehash(size_t newSize) {
+template <typename Key, typename Value, typename Hasher>
+bool DictHTO<Key, Value, Hasher>::rehash(size_t newSize) {
     if (newSize <= m_table_size) return false;
 
     std::vector<Bucket<Key, Value>> old_table = m_table;
@@ -58,18 +58,18 @@ bool DictHTO<Key, Value>::rehash(size_t newSize) {
 
 }
 
-template <typename Key, typename Value>
-float DictHTO<Key, Value>::max_load_factor(size_t table_length) {
+template <typename Key, typename Value, typename Hasher>
+float DictHTO<Key, Value, Hasher>::max_load_factor(size_t table_length) {
     return table_length / m_table_size;
 }
 
-template <typename Key, typename Value>
-size_t DictHTO<Key, Value>::hash_code(Key key, size_t i) {
-    return (Hasher(key) + i) % m_table_size;
+template <typename Key, typename Value, typename Hasher>
+size_t DictHTO<Key, Value, Hasher>::hash_code(Key key, size_t i) {
+    return (hasher(key) + i) % m_table_size;
 }
 
-template <typename Key, typename Value>
-int DictHTO<Key, Value>::search_for(Key key) {
+template <typename Key, typename Value, typename Hasher>
+int DictHTO<Key, Value, Hasher>::search_for(Key key) {
     size_t i = 0;
     while (i < m_table_size) {
         size_t pos = hash_code(key, i);
@@ -88,8 +88,8 @@ int DictHTO<Key, Value>::search_for(Key key) {
 }
 
 // Devolve o V value que está associado à K key informada
-template <typename Key, typename Value>
-Value& DictHTO<Key, Value>::get(const Key& key) {
+template <typename Key, typename Value, typename Hasher>
+Value& DictHTO<Key, Value, Hasher>::get(const Key& key) {
     int pos = search_for(key);
     if (pos != -1) {
         return m_table[pos].value;
@@ -97,26 +97,26 @@ Value& DictHTO<Key, Value>::get(const Key& key) {
     throw std::out_of_range("Key not found.");
 }
 
-template <typename Key, typename Value>
-Value& DictHTO<Key, Value>::operator[](Key key) {
+template <typename Key, typename Value, typename Hasher>
+Value& DictHTO<Key, Value, Hasher>::operator[](Key key) {
     return get(key);
 }
 
 // Retorna a quantidade de elementos alocados no dicionário
-template <typename Key, typename Value>
-size_t DictHTO<Key, Value>::length() {
+template <typename Key, typename Value, typename Hasher>
+size_t DictHTO<Key, Value, Hasher>::length() {
     return this->m_table_length;
 }
 
-template <typename Key, typename Value>
-size_t DictHTO<Key, Value>::size() {
+template <typename Key, typename Value, typename Hasher>
+size_t DictHTO<Key, Value, Hasher>::size() {
     return m_table_size;
 }
 
 // Atualiza com V newValue o valor contido na chave K key
 // que foi inserida como argumento
-template <typename Key, typename Value>
-bool DictHTO<Key, Value>::update(const Key& key, const Value& newValue) {
+template <typename Key, typename Value, typename Hasher>
+bool DictHTO<Key, Value, Hasher>::update(const Key& key, const Value& newValue) {
     int pos = search_for(key);
     if (pos != -1) {
         m_table[pos].value = newValue;
@@ -126,16 +126,16 @@ bool DictHTO<Key, Value>::update(const Key& key, const Value& newValue) {
 }
 
 // Verifica a existência da chave K key
-template <typename Key, typename Value>
-bool DictHTO<Key, Value>::contains(const Key& key) {
+template <typename Key, typename Value, typename Hasher>
+bool DictHTO<Key, Value, Hasher>::contains(const Key& key) {
     int pos = search_for(key);
     if (pos == -1) return false;
     return true;
 }
 
 // Insere um par chave-valor no dicionário
-template <typename Key, typename Value>
-void DictHTO<Key, Value>::insert(const Key& key, const Value& newValue) {
+template <typename Key, typename Value, typename Hasher>
+void DictHTO<Key, Value, Hasher>::insert(const Key& key, const Value& newValue) {
     float load_factor = max_load_factor(m_table_length + 1);
     if (load_factor > m_max_load_factor) {
         bool r = rehash(m_table_size * 2);
@@ -163,8 +163,8 @@ void DictHTO<Key, Value>::insert(const Key& key, const Value& newValue) {
 }
 
 // Remove o par chave-valor a partir da K key informada
-template <typename Key, typename Value>
-void DictHTO<Key, Value>::remove(const Key& key) {
+template <typename Key, typename Value, typename Hasher>
+void DictHTO<Key, Value, Hasher>::remove(const Key& key) {
     int pos = search_for(key);
     if (pos != -1) {
         m_table[pos].status = Status::DELETED;
@@ -175,13 +175,13 @@ void DictHTO<Key, Value>::remove(const Key& key) {
 
 // Faz a destruição do dicionário, 
 // removendo todos os elementos existentes
-template <typename Key, typename Value>
-void DictHTO<Key, Value>::clear() {
+template <typename Key, typename Value, typename Hasher>
+void DictHTO<Key, Value, Hasher>::clear() {
     return;
 }
 
-template <typename Key, typename Value>
-int DictHTO<Key, Value>::find_next_prime(int num) {
+template <typename Key, typename Value, typename Hasher>
+int DictHTO<Key, Value, Hasher>::find_next_prime(int num) {
     int aux = num + 1;
 
     while (true) {
@@ -200,8 +200,8 @@ int DictHTO<Key, Value>::find_next_prime(int num) {
     }
 }
 
-template <typename Key, typename Value>
-typename DictHTO<Key, Value>::Iterator DictHTO<Key, Value>::begin() {
+template <typename Key, typename Value, typename Hasher>
+typename DictHTO<Key, Value, Hasher>::Iterator DictHTO<Key, Value, Hasher>::begin() {
     Bucket<Key, Value> *ptr = m_table.data();
     Bucket<Key, Value> *ptr_end = m_table.data() + m_table.size();
 
@@ -212,18 +212,18 @@ typename DictHTO<Key, Value>::Iterator DictHTO<Key, Value>::begin() {
     return Iterator(ptr, ptr_end);
 }
 
-template <typename Key, typename Value>
-typename DictHTO<Key, Value>::Iterator DictHTO<Key, Value>::end() {
+template <typename Key, typename Value, typename Hasher>
+typename DictHTO<Key, Value, Hasher>::Iterator DictHTO<Key, Value, Hasher>::end() {
     return Iterator(m_table.data() + m_table.size(), m_table.data() + m_table.size());
 }
 
-template <typename Key, typename Value>
-Bucket<Key, Value>& DictHTO<Key, Value>::Iterator::operator*() {
+template <typename Key, typename Value, typename Hasher>
+Bucket<Key, Value>& DictHTO<Key, Value, Hasher>::Iterator::operator*() {
     return *ptr;
 }
 
-template <typename Key, typename Value>
-typename DictHTO<Key, Value>::Iterator& DictHTO<Key, Value>::Iterator::operator++() {
+template <typename Key, typename Value, typename Hasher>
+typename DictHTO<Key, Value, Hasher>::Iterator& DictHTO<Key, Value, Hasher>::Iterator::operator++() {
     ++ptr;
     while (ptr != ptr_end && ptr->status != Status::ACTIVE) {
         ++ptr;
@@ -231,23 +231,23 @@ typename DictHTO<Key, Value>::Iterator& DictHTO<Key, Value>::Iterator::operator+
     return *this;
 }
 
-template <typename Key, typename Value>
-bool DictHTO<Key, Value>::Iterator::operator!=(const Iterator& other) const {
+template <typename Key, typename Value, typename Hasher>
+bool DictHTO<Key, Value, Hasher>::Iterator::operator!=(const Iterator& other) const {
     return ptr != other.ptr;
 }
 
-template <typename Key, typename Value>
-bool DictHTO<Key, Value>::Iterator::operator==(const Iterator& other) const {
+template <typename Key, typename Value, typename Hasher>
+bool DictHTO<Key, Value, Hasher>::Iterator::operator==(const Iterator& other) const {
     return ptr == other.ptr;
 }
 
-template <typename Key, typename Value>
-int DictHTO<Key, Value>::get_rehashing_counter() {
+template <typename Key, typename Value, typename Hasher>
+int DictHTO<Key, Value, Hasher>::get_rehashing_counter() {
     return this->rehash_counter;
 }
 
-template <typename Key, typename Value>
-int DictHTO<Key, Value>::get_max_table_size() {
+template <typename Key, typename Value, typename Hasher>
+int DictHTO<Key, Value, Hasher>::get_max_table_size() {
     return this->max_table_size;
 }
 
