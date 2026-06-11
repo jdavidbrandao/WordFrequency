@@ -27,6 +27,7 @@ void Reader::readlines(void) {
 }
 
 std::vector<std::string> Reader::get_lines() {
+    readlines();
     return this->lines;
 }
 
@@ -46,11 +47,27 @@ size_t Reader::size() {
     return lines_vec_size;
 }
 
+bool is_valid_char(std::string& word, size_t pos) {
+    return (
+        isalpha(static_cast<unsigned char>(word[pos]))
+        ||
+        (
+            pos > 0 &&
+            pos < word.length() - 1 &&
+            word[pos] == '-' &&
+            isalpha(static_cast<unsigned char>(word[pos - 1])) &&
+            isalpha(static_cast<unsigned char>(word[pos + 1]))
+        )
+    );
+}
+
 std::string Reader::normalize_word(std::string word) const {
     std::string buffer;
-    for (char c : word) {
-        if (std::isalnum(c)) {
-            buffer += c;
+    for (size_t i = 0; i < word.length(); i++) {
+        if (is_valid_char(word, i)) {
+            buffer +=  std::tolower(
+                static_cast<unsigned char>(word[i])
+            );
         }
     }
     return buffer;

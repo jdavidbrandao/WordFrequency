@@ -39,9 +39,32 @@ class DictHTC : public dictionary<Key, Value> {
 
         dictionary<Key, Value>* create();
 
-        Value get(Key key);
+        Value& get(Key key);
+        Value& operator[](Key key);
 
-        std::vector<std::pair<Key, Value>> iter();
+        // iterator
+        class Iterator {
+            private:
+                DictHTC *dict;
+                size_t bucket;
+
+
+                typename std::list<std::pair<Key, Value>>::iterator current;
+
+                void advance_to_valid_bucket();
+
+            public:
+                Iterator(DictHTC *d, size_t b);
+        
+                std::pair<Key, Value>& operator*();
+                Iterator& operator++();
+                bool operator==(const Iterator& other) const;
+                bool operator!=(const Iterator& other) const;
+
+        };
+
+        Iterator begin();
+        Iterator end();
 
         size_t length();
         size_t table_size();
@@ -50,6 +73,8 @@ class DictHTC : public dictionary<Key, Value> {
         bool contains(Key key);
 
         void insert(Key key, Value newValue);
+        void insert_word(Key key);
+
         void remove(Key key);
         void clear();
 

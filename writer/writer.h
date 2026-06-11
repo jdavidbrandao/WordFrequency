@@ -12,20 +12,23 @@
 
 #include <iostream>
 #include <string>
+#include <cstring>
 #include <vector>
 #include <fstream>
 
 class Writer {
     private:
-        std::string file_name;
+        std::string file_path;
         std::vector<std::string> titles;
-        std::ofstream file;
+        std::ofstream output_file;
+        bool overwrite;
 
+        void file_exists();
+        void set_columns_title(std::vector<std::string> titles);
     public:
-        Writer(std::string file_name) : file_name(file_name), file(file_name, std::ios::app) {};
-        ~Writer() {file.close();};
+        Writer(std::string file_path, std::vector<std::string> columns_titles = {"word", "count"});
+        ~Writer() {output_file.close();};
 
-        void set_columns_title(std::vector<std::string> titles = {"word", "count"});
         void append_pair(std::string key, std::string value);
 };
 
