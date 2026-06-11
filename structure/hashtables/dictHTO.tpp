@@ -11,6 +11,9 @@
 
 #include "dictHTO.h"
 
+/** 
+ * @brief Construtor que inicializa a instância do dicionário
+**/
 template <typename Key, typename Value, typename Hasher>
 DictHTO<Key, Value, Hasher>::DictHTO(float max_load_factor) {
     if (max_load_factor <= 0) {
@@ -26,13 +29,24 @@ DictHTO<Key, Value, Hasher>::DictHTO(float max_load_factor) {
     this->colisions_counter = 0;
 }
 
-// Cria uma instância vazia do dicionário
-// no formato de acordo com a classe que solicitou
+/** 
+ * @brief Cria uma instância vazia do dicionário
+ *        no formato de acordo com a classe que solicitou
+ * 
+ * @return novo dicionário
+**/
 template <typename Key, typename Value, typename Hasher>
 DictHTO<Key, Value, Hasher>* DictHTO<Key, Value, Hasher>::create() {
     return new DictHTO();
 }
 
+/** 
+ * @brief Realiza o rehash da tabela, aumenta o tamanho dela
+ * 
+ * @param newSize : tamanho novo
+ * 
+ * @return verdadeiro ou falso para o sucesso do rehash
+**/
 template <typename Key, typename Value, typename Hasher>
 bool DictHTO<Key, Value, Hasher>::rehash(size_t newSize) {
     if (newSize <= m_table_size) return false;
@@ -57,6 +71,14 @@ bool DictHTO<Key, Value, Hasher>::rehash(size_t newSize) {
     return true;
 
 }
+
+/** 
+ * @brief Realiza o rehash da tabela, diminui o tamanho dela
+ * 
+ * @param newSize : tamanho novo
+ * 
+ * @return verdadeiro ou falso para o sucesso do rehash
+**/
 template <typename Key, typename Value, typename Hasher>
 bool DictHTO<Key, Value, Hasher>::rehash_down(size_t newSize) {
     if (newSize == 0) return false;
@@ -83,26 +105,62 @@ bool DictHTO<Key, Value, Hasher>::rehash_down(size_t newSize) {
 
 }
 
+/** 
+ * @brief Calcula o load factor da tabela
+ * 
+ * @param table_length : número de elementos da tabela
+ * 
+ * @return o load factor da tabela
+**/
 template <typename Key, typename Value, typename Hasher>
 float DictHTO<Key, Value, Hasher>::max_load_factor(size_t table_length) {
     return (float) table_length / m_table_size;
 }
 
+/** 
+ * @brief Retorna uma posição na tabela
+ * 
+ * @param key : chave que queremos inserir
+ * 
+ * @return retorna a posição correspondente na tabela
+**/
 template <typename Key, typename Value, typename Hasher>
 size_t DictHTO<Key, Value, Hasher>::hash1(const Key& key) {
     return hasher(key) % m_table_size;
 }
 
+/** 
+ * @brief Retorna uma posição na tabela
+ * 
+ * @param key : chave que queremos inserir
+ * 
+ * @return retorna a posição correspondente na tabela
+**/
 template <typename Key, typename Value, typename Hasher>
 size_t DictHTO<Key, Value, Hasher>::hash2(const Key& key) {
     return 1 + (hasher(key) % (m_table_size - 1));
 }
 
+/** 
+ * @brief Retorna a posição na tabela para inserir a chave
+ * 
+ * @param key : chave que queremos inserir
+ * @param i : número da tentativa
+ * 
+ * @return retorna a posição correspondente em que a chave deve ser inserida
+**/
 template <typename Key, typename Value, typename Hasher>
 size_t DictHTO<Key, Value, Hasher>::hash_code(const Key& key, size_t i) {
     return (hash1(key) + i * hash2(key)) % m_table_size;
 }
 
+/** 
+ * @brief Busca local para inserção na tabela
+ * 
+ * @param key : chave que vamos inserir
+ * 
+ * @return retorna o resultado da busca (Se a chave foi encontrada e a posição)
+**/
 template <typename Key, typename Value, typename Hasher>
 SearchResult DictHTO<Key, Value, Hasher>::search_for(const Key& key) {
     int first_deleted = -1;
@@ -135,7 +193,13 @@ SearchResult DictHTO<Key, Value, Hasher>::search_for(const Key& key) {
     throw std::overflow_error("hash table is full!");
 }
 
-// Devolve o V value que está associado à K key informada
+/** 
+ * @brief Retorna uma referência do valor associado a chave
+ * 
+ * @param key : chave que vamos buscar ou inserir
+ * 
+ * @return retorna referência do valor encontrado ou recém inserido
+**/
 template <typename Key, typename Value, typename Hasher>
 Value& DictHTO<Key, Value, Hasher>::get(const Key& key) {
     float load_factor = (float) (m_table_length + 1) / m_table_size;
@@ -158,24 +222,47 @@ Value& DictHTO<Key, Value, Hasher>::get(const Key& key) {
     
 }
 
+/** 
+ * @brief Sobrecarga do operador [ ], retorna uma referência do valor associado a chave
+ * 
+ * @param key : chave que vamos buscar ou inserir
+ * 
+ * @return retorna referência do valor encontrado ou recém inserido
+**/
 template <typename Key, typename Value, typename Hasher>
 Value& DictHTO<Key, Value, Hasher>::operator[](const Key& key) {
     return get(key);
 }
 
-// Retorna a quantidade de elementos alocados no dicionário
+/** 
+ * @brief Retorna a quantidade de elementos alocados no dicionário
+ * 
+ * @return retorna o número de elementos que o dicionário contém
+**/
 template <typename Key, typename Value, typename Hasher>
 size_t DictHTO<Key, Value, Hasher>::length() {
     return this->m_table_length;
 }
 
+/** 
+ * @brief retorna o tamanho atual da tabela
+ * 
+ * @return tamanho da tabela
+**/
 template <typename Key, typename Value, typename Hasher>
 size_t DictHTO<Key, Value, Hasher>::size() {
     return m_table_size;
 }
 
-// Atualiza com V newValue o valor contido na chave K key
-// que foi inserida como argumento
+/** 
+ * @brief Atualiza com V newValue o valor contido na chave K key
+ *        que foi inserida como argumento
+ * 
+ * @param key : chave a ser atualizada
+ * @param newValue : valor novo da chave
+ * 
+ * @return verdadeiro ou falso
+**/
 template <typename Key, typename Value, typename Hasher>
 bool DictHTO<Key, Value, Hasher>::update(const Key& key, const Value& newValue) {
     SearchResult search = search_for(key);
@@ -185,7 +272,13 @@ bool DictHTO<Key, Value, Hasher>::update(const Key& key, const Value& newValue) 
     return true;
 }
 
-// Verifica a existência da chave K key
+/** 
+ * @brief Verifica a existência da chave K key no dicionário
+ * 
+ * @param key : chave a ser verificada
+ * 
+ * @return verdadeiro ou falso
+**/
 template <typename Key, typename Value, typename Hasher>
 bool DictHTO<Key, Value, Hasher>::contains(const Key& key) {
     SearchResult search = search_for(key);
@@ -193,7 +286,12 @@ bool DictHTO<Key, Value, Hasher>::contains(const Key& key) {
     return true;
 }
 
-// Insere um par chave-valor no dicionário
+/** 
+ * @brief Insere um par chave-valor no dicionário
+ * 
+ * @param key : chave a ser inserida
+ * @param newValue : novo valor a ser inserido
+**/
 template <typename Key, typename Value, typename Hasher>
 void DictHTO<Key, Value, Hasher>::insert(const Key& key, const Value& newValue) {
     float load_factor = max_load_factor(m_table_length + 1);
@@ -242,6 +340,12 @@ void DictHTO<Key, Value, Hasher>::clear() {
     m_table_length = 0;
 }
 
+/** 
+ * @brief método que busca o próximo número primo
+ * 
+ * @param num : valor por onde o método vai iniciar a busca pelo próximo primo 
+ * @return proximo numero primo encontrado
+**/
 template <typename Key, typename Value, typename Hasher>
 int DictHTO<Key, Value, Hasher>::find_next_prime(int num) {
     int aux = num + 1;
@@ -264,6 +368,11 @@ int DictHTO<Key, Value, Hasher>::find_next_prime(int num) {
     }
 }
 
+/** 
+ * @brief método para obter o início da tabela
+ * 
+ * @return iterador que aponta para o primeiro elemento da tabela
+**/
 template <typename Key, typename Value, typename Hasher>
 typename DictHTO<Key, Value, Hasher>::Iterator DictHTO<Key, Value, Hasher>::begin() {
     Bucket<Key, Value> *ptr = m_table.data();
@@ -276,16 +385,32 @@ typename DictHTO<Key, Value, Hasher>::Iterator DictHTO<Key, Value, Hasher>::begi
     return Iterator(ptr, ptr_end);
 }
 
+/** 
+ * @brief método para o fim da tabela
+ * 
+ * @return iterador que aponta para o último elemento da tabela
+**/
 template <typename Key, typename Value, typename Hasher>
 typename DictHTO<Key, Value, Hasher>::Iterator DictHTO<Key, Value, Hasher>::end() {
     return Iterator(m_table.data() + m_table.size(), m_table.data() + m_table.size());
 }
 
+/** 
+ * @brief Sobrecarga do operador * para obter um ponteiro para o bucket atual
+ * 
+ * @return ponteiro para o bucket atual
+**/
 template <typename Key, typename Value, typename Hasher>
 Bucket<Key, Value>& DictHTO<Key, Value, Hasher>::Iterator::operator*() {
     return *ptr;
 }
 
+/** 
+ * @brief Sobrecarga do operador ++ para avançar para o próximo elemento
+ * 
+ * @return ponteiro para o iterador atual
+ * 
+**/
 template <typename Key, typename Value, typename Hasher>
 typename DictHTO<Key, Value, Hasher>::Iterator& DictHTO<Key, Value, Hasher>::Iterator::operator++() {
     ++ptr;
@@ -295,21 +420,47 @@ typename DictHTO<Key, Value, Hasher>::Iterator& DictHTO<Key, Value, Hasher>::Ite
     return *this;
 }
 
+/** 
+ * @brief Sobrecarga do operador !=, compara se dois iteradores são diferentes
+ * 
+ * @param other outro iterador
+ * @return resultado da comparação
+ * 
+**/
 template <typename Key, typename Value, typename Hasher>
 bool DictHTO<Key, Value, Hasher>::Iterator::operator!=(const Iterator& other) const {
     return ptr != other.ptr;
 }
 
+/** 
+ * @brief Sobrecarga do operador ==, compara se dois iteradores são iguais
+ * 
+ * @param other outro iterador
+ * @return resultado da comparação
+ * 
+**/
 template <typename Key, typename Value, typename Hasher>
 bool DictHTO<Key, Value, Hasher>::Iterator::operator==(const Iterator& other) const {
     return ptr == other.ptr;
 }
 
+/** 
+ * @brief Função que retorna o contador de rehashes
+ * 
+ * @return contador de rehashes
+ * 
+**/
 template <typename Key, typename Value, typename Hasher>
 int DictHTO<Key, Value, Hasher>::get_rehashing_counter() {
     return this->rehash_counter;
 }
 
+/** 
+ * @brief Função que retorna o contador de colisões
+ * 
+ * @return contador de colisões
+ * 
+**/
 template <typename Key, typename Value, typename Hasher>
 int DictHTO<Key, Value, Hasher>::get_collision_counter() {
     return this->colisions_counter;
