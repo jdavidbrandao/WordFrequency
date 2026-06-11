@@ -32,4 +32,6 @@ class Writer {
         void append_pair(std::string key, std::string value);
 };
 
+#include "writer.tpp"
+
 #endif

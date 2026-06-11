@@ -35,6 +35,7 @@ struct Bucket {
     Bucket(Key newkey, Value newvalue, Status newstatus) : status(newstatus), key(newkey), value(newvalue) {};
 };
 
+// Struct para armazenar o resultado das buscas no método search_for
 struct SearchResult {
     bool found;
     size_t pos;
@@ -54,7 +55,7 @@ class DictHTO : public dictionary <Key, Value> {
         // Variáveis para coleta de métricas
 
         int rehash_counter;
-        int max_table_size;
+        int colisions_counter;
 
 
         int find_next_prime(int num);
@@ -101,6 +102,7 @@ class DictHTO : public dictionary <Key, Value> {
         // removendo todos os elementos existentes
         void clear() override;
 
+        // Iterador para percorrer os elementos da tabela
         class Iterator {
             private:
                 Bucket<Key, Value> *ptr;
@@ -121,7 +123,7 @@ class DictHTO : public dictionary <Key, Value> {
 
         // Métodos pra obter as métricas
         int get_rehashing_counter();
-        int get_max_table_size();
+        int get_colisions_counter();
 };
 
 
