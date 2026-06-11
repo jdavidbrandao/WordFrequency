@@ -1,0 +1,362 @@
+#ifndef DICTRB_TPP
+#define DICTRB_TPP
+
+
+#include "dictRB.h"
+
+
+//public
+template <typename K, typename V>
+dictionary<K, V>* dictRB<K, V>::create() {
+    return new dictRB<K, V>();
+}
+template <typename K, typename V>
+V dictRB<K, V>::get(K key) {
+    NodeRB<K, V>* current = root;
+    while (current != nullptr) {
+        if (key < current->key)
+            current = current->left;
+        else if (key > current->key)
+            current = current->right;
+        else
+            return current->value;
+    }
+    throw std::runtime_error("Key not found");
+}
+template <typename K, typename V>
+std::vector<std::pair<K, V>> dictRB<K, V>::iter() {
+    std::vector<std::pair<K, V>> result;
+    std::vector<NodeRB<K, V>*> stack;
+    NodeRB<K, V>* current = root;
+
+    while (current != nullptr || !stack.empty()) {
+        while (current != nullptr) {
+            stack.push_back(current);
+            current = current->left;
+        }
+        current = stack.back();
+        stack.pop_back();
+        result.push_back({current->key, current->value});
+        current = current->right;
+    }
+    return result;
+}
+
+template <typename K, typename V>
+size_t dictRB<K, V>::length() {
+    return size;
+}
+
+template <typename K, typename V>
+bool dictRB<K, V>::update(K key, V newValue) {
+    NodeRB<K, V>* current = root;
+    while (current != nullptr) {
+        if (key < current->key)
+            current = current->left;
+        else if (key > current->key)
+            current = current->right;
+        else {
+            current->value = newValue;
+            return true;
+        }
+    }
+    return false;
+}
+template <typename K, typename V>
+bool dictRB<K, V>::contains(K key) {
+    NodeRB<K, V>* current = root;
+    while (current != nullptr) {
+        if (key < current->key)
+            current = current->left;
+        else if (key > current->key)
+            current = current->right;
+        else
+            return true;
+    }
+    return false;
+}
+
+template <typename K, typename V>
+void dictRB<K, V>::insert(K key, V newValue) {
+    NodeRB<K, V>* newNode = new NodeRB<K, V>(key, newValue);
+
+    if (root == nullptr) {
+        root = newNode;
+        root->color = BLACK;
+        size++;
+        return;
+    }
+
+    NodeRB<K, V>* current = root;
+    NodeRB<K, V>* parent = nullptr;
+
+    while (current != nullptr) {
+        parent = current;
+        if (key < current->key)
+            current = current->left;
+        else if (key > current->key)
+            current = current->right;
+        else {
+            delete newNode;
+            return;
+        }
+    }
+
+    newNode->parent = parent;
+    if (key < parent->key)
+        parent->left = newNode;
+    else
+        parent->right = newNode;
+
+    size++;
+    fixInsert(newNode);
+}
+template <typename K, typename V>
+void dictRB<K, V>::remove(K key) {
+    NodeRB<K, V>* node = root;
+
+    while (node != nullptr && node->key != key) {
+        if (key < node->key)
+            node = node->left;
+        else
+            node = node->right;
+    }
+
+    if (node == nullptr) return;
+
+    Color originalColor;
+    NodeRB<K, V>* replacement;
+    NodeRB<K, V>* replacementParent;
+
+    if (node->left == nullptr || node->right == nullptr) {
+        originalColor = node->color;
+        replacement = (node->left != nullptr) ? node->left : node->right;
+        replacementParent = node->parent;
+
+        if (node->parent == nullptr)
+            root = replacement;
+        else if (node == node->parent->left)
+            node->parent->left = replacement;
+        else
+            node->parent->right = replacement;
+
+        if (replacement != nullptr)
+            replacement->parent = node->parent;
+
+        delete node;
+        size--;
+    } else {
+        NodeRB<K, V>* successor = node->right;
+        while (successor->left != nullptr)
+            successor = successor->left;
+
+        originalColor = successor->color;
+        replacement = successor->right;
+        replacementParent = (successor->parent != node) ? successor->parent : successor;
+
+        if (successor->parent != node) {
+            successor->parent->left = successor->right;
+            if (successor->right != nullptr)
+                successor->right->parent = successor->parent;
+            successor->right = node->right;
+            node->right->parent = successor;
+        }
+
+        if (node->parent == nullptr)
+            root = successor;
+        else if (node == node->parent->left)
+            node->parent->left = successor;
+        else
+            node->parent->right = successor;
+
+        successor->parent = node->parent;
+        successor->left = node->left;
+        node->left->parent = successor;
+        successor->color = node->color;
+
+        delete node;
+        size--;
+    }
+
+    if (originalColor == BLACK)
+        fixRemove(replacement, replacementParent);
+}
+template <typename K, typename V>
+void dictRB<K, V>::clear() {
+    std::vector<NodeRB<K, V>*> stack;
+    if (root != nullptr) stack.push_back(root);
+
+    while (!stack.empty()) {
+        NodeRB<K, V>* node = stack.back();
+        stack.pop_back();
+        if (node->left)  stack.push_back(node->left);
+        if (node->right) stack.push_back(node->right);
+        delete node;
+    }
+    root = nullptr;
+    size = 0;
+}
+
+
+//private
+template <typename K, typename V>
+void dictRB<K, V>::fixInsert(NodeRB<K, V>* node) {
+    while (node->parent != nullptr && node->parent->color == RED) {
+        NodeRB<K, V>* parent = node->parent;
+        NodeRB<K, V>* grandparent = parent->parent;
+
+        if (grandparent == nullptr) break;
+
+        if (parent == grandparent->left) {
+            NodeRB<K, V>* uncle = grandparent->right;
+
+            if (uncle != nullptr && uncle->color == RED) {
+                parent->color = BLACK;
+                uncle->color = BLACK;
+                grandparent->color = RED;
+                node = grandparent;
+            } else {
+                if (node == parent->right) {
+                    node = parent;
+                    rotateLeft(node);
+                    parent = node->parent;
+                    grandparent = parent->parent;
+                }
+                parent->color = BLACK;
+                grandparent->color = RED;
+                rotateRight(grandparent);
+            }
+        } else {
+            NodeRB<K, V>* uncle = grandparent->left;
+
+            if (uncle != nullptr && uncle->color == RED) {
+                parent->color = BLACK;
+                uncle->color = BLACK;
+                grandparent->color = RED;
+                node = grandparent;
+            } else {
+                if (node == parent->left) {
+                    node = parent;
+                    rotateRight(node);
+                    parent = node->parent;
+                    grandparent = parent->parent;
+                }
+                parent->color = BLACK;
+                grandparent->color = RED;
+                rotateLeft(grandparent);
+            }
+        }
+    }
+    root->color = BLACK;
+}
+template <typename K, typename V>
+void dictRB<K, V>::fixRemove(NodeRB<K, V>* node, NodeRB<K, V>* parent) {
+    while (node != root && (node == nullptr || node->color == BLACK)) {
+        if (node == parent->left) {
+            NodeRB<K, V>* sibling = parent->right;
+
+            if (sibling != nullptr && sibling->color == RED) {
+                sibling->color = BLACK;
+                parent->color = RED;
+                rotateLeft(parent);
+                sibling = parent->right;
+            }
+
+            if ((sibling == nullptr) ||
+                ((sibling->left  == nullptr || sibling->left->color  == BLACK) &&
+                 (sibling->right == nullptr || sibling->right->color == BLACK))) {
+                if (sibling) sibling->color = RED;
+                node = parent;
+                parent = node->parent;
+            } else {
+                if (sibling->right == nullptr || sibling->right->color == BLACK) {
+                    if (sibling->left) sibling->left->color = BLACK;
+                    sibling->color = RED;
+                    rotateRight(sibling);
+                    sibling = parent->right;
+                }
+                sibling->color = parent->color;
+                parent->color = BLACK;
+                if (sibling->right) sibling->right->color = BLACK;
+                rotateLeft(parent);
+                node = root;
+            }
+        } else {
+            NodeRB<K, V>* sibling = parent->left;
+
+            if (sibling != nullptr && sibling->color == RED) {
+                sibling->color = BLACK;
+                parent->color = RED;
+                rotateRight(parent);
+                sibling = parent->left;
+            }
+
+            if ((sibling == nullptr) ||
+                ((sibling->right == nullptr || sibling->right->color == BLACK) &&
+                 (sibling->left  == nullptr || sibling->left->color  == BLACK))) {
+                if (sibling) sibling->color = RED;
+                node = parent;
+                parent = node->parent;
+            } else {
+                if (sibling->left == nullptr || sibling->left->color == BLACK) {
+                    if (sibling->right) sibling->right->color = BLACK;
+                    sibling->color = RED;
+                    rotateLeft(sibling);
+                    sibling = parent->left;
+                }
+                sibling->color = parent->color;
+                parent->color = BLACK;
+                if (sibling->left) sibling->left->color = BLACK;
+                rotateRight(parent);
+                node = root;
+            }
+        }
+    }
+    if (node) node->color = BLACK;
+}
+
+template <typename K, typename V>
+NodeRB<K, V>* dictRB<K, V>::rotateLeft(NodeRB<K, V>* node) {
+    NodeRB<K, V>* newRoot = node->right;
+    node->right = newRoot->left;
+
+    if (newRoot->left != nullptr)
+        newRoot->left->parent = node;
+
+    newRoot->parent = node->parent;
+
+    if (node->parent == nullptr)
+        root = newRoot;
+    else if (node == node->parent->left)
+        node->parent->left = newRoot;
+    else
+        node->parent->right = newRoot;
+
+    newRoot->left = node;
+    node->parent = newRoot;
+
+    return newRoot;
+}
+template <typename K, typename V>
+NodeRB<K, V>* dictRB<K, V>::rotateRight(NodeRB<K, V>* node) {
+    NodeRB<K, V>* newRoot = node->left;
+    node->left = newRoot->right;
+
+    if (newRoot->right != nullptr)
+        newRoot->right->parent = node;
+
+    newRoot->parent = node->parent;
+
+    if (node->parent == nullptr)
+        root = newRoot;
+    else if (node == node->parent->right)
+        node->parent->right = newRoot;
+    else
+        node->parent->left = newRoot;
+
+    newRoot->right = node;
+    node->parent = newRoot;
+
+    return newRoot;
+}
+#endif
