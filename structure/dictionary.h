@@ -27,50 +27,27 @@ class dictionary {
         virtual dictionary<K, V>* create() = 0;
         
         // Devolve o V value que está associado à K key informada
-        virtual V& get(K key) = 0;
+        virtual V& get(const K& key) = 0;
 
         // Retorna a quantidade de elementos alocados no dicionário
         virtual size_t length() = 0;
         
         // Atualiza com V newValue o valor contido na chave K key
         // que foi inserida como argumento
-        virtual bool update(K key, V newValue) = 0;
+        virtual bool update(const K& key, const V& newValue) = 0;
 
         // Verifica a existência da chave K key
-        virtual bool contains(K key) = 0;
+        virtual bool contains(const K& key) = 0;
 
         // Insere um par chave-valor no dicionário
-        virtual void insert(K key, V newValue) = 0;
+        virtual void insert(const K& key, const V& newValue) = 0;
 
         // Remove o par chave-valor a partir da K key informada
-        virtual void remove(K key) = 0;
+        virtual void remove(const K& key) = 0;
 
         // Faz a destruição do dicionário, 
         // removendo todos os elementos existentes
         virtual void clear() = 0;
-
-        class Iterator {
-            private:
-                DictHTC *dict;
-                size_t bucket;
-
-
-                typename std::list<std::pair<Key, Value>>::iterator current;
-
-                void advance_to_valid_bucket();
-
-            public:
-                Iterator(DictHTC *d, size_t b);
-        
-                std::pair<Key, Value>& operator*();
-                Iterator& operator++();
-                bool operator==(const Iterator& other) const;
-                bool operator!=(const Iterator& other) const;
-
-        };
-
-        Iterator begin();
-        Iterator end();
 
         virtual ~dictionary() = default;
     private:
