@@ -111,27 +111,26 @@ SearchResult DictHTO<Key, Value, Hasher>::search_for(const Key& key) {
     for (size_t i = 0; i < m_table_size; i++) {
         size_t pos = hash_code(key, i);
 
-        if (m_table[pos].status == Status::ACTIVE && m_table[pos].key == key) {
-            return {true, pos};
+        if (m_table[pos].status == Status::ACTIVE) {
+            if (m_table[pos].key == key) {
+                return {true, pos};
+            }
         }
-
         else if (m_table[pos].status == Status::DELETED) {
-            if (first_deleted == -1) {
+            if (first_deleted == -1)
                 first_deleted = pos;
-            }
         }
-
-        else { // Encontrou empty
-            if (first_deleted != -1) {
-                return {false, (size_t) first_deleted};
-            }
+        else { 
+            // EMPTY
+            if (first_deleted != -1)
+                return {false, (size_t)first_deleted};
 
             return {false, pos};
         }
     }
 
-    if (first_deleted != -1) 
-        return {false, (size_t) first_deleted};
+    if (first_deleted != -1)
+        return {false, (size_t)first_deleted};
 
     throw std::overflow_error("hash table is full!");
 }
