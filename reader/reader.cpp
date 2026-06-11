@@ -27,8 +27,6 @@ std::vector<std::string> Reader::get_words_from_line(std::string line) {
     std::vector<std::string> words;
     std::string word;
     while (iss >> word) {
-        std::cout << "Palavra antes: " << word << "\n";
-        std::cout << "Palavra depois: " << normalize_word(word) << "\n";
         words.push_back(normalize_word(word));
     }
 
