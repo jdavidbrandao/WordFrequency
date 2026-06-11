@@ -42,6 +42,12 @@ V& dictRB<K, V>::get(const K& key) {
     throw std::runtime_error("Key not found");
 }
 
+// Retorna número de rotações necessárias para formar a árvore
+template <typename K, typename V>
+size_t dictRB<K, V>::getRotacoes() { 
+    return rotacoes; 
+}
+
 // Retorna o número de elementos existentes
 template <typename K, typename V>
 size_t dictRB<K, V>::length() {
@@ -208,6 +214,7 @@ void dictRB<K, V>::clear() {
     }
     root = nullptr;
     size = 0;
+    rotacoes = 0;
 }
 
 // Empilha o nó atual e todos os seus descendentes à esquerda
@@ -399,6 +406,7 @@ void dictRB<K, V>::fixRemove(NodeRB<K, V>* node, NodeRB<K, V>* parent) {
 // os ponteiros necessários
 template <typename K, typename V>
 NodeRB<K, V>* dictRB<K, V>::rotateLeft(NodeRB<K, V>* node) {
+    rotacoes++;
     NodeRB<K, V>* newRoot = node->right;
     node->right = newRoot->left;
 
@@ -424,6 +432,7 @@ NodeRB<K, V>* dictRB<K, V>::rotateLeft(NodeRB<K, V>* node) {
 // os ponteiros necessários
 template <typename K, typename V>
 NodeRB<K, V>* dictRB<K, V>::rotateRight(NodeRB<K, V>* node) {
+    rotacoes++;
     NodeRB<K, V>* newRoot = node->left;
     node->left = newRoot->right;
 

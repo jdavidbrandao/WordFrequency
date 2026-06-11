@@ -43,6 +43,9 @@ class dictAVL: public dictionary<K, V> {
         // Devolve o valor ligado à chave informada
         V& get(const K& key) override;
 
+        // Retorna número de rotações necessárias para formar a árvore
+        size_t getRotacoes();
+
         // Devolve o número de elementos presentes na árvore
         size_t length() override;
         
@@ -118,6 +121,7 @@ class dictAVL: public dictionary<K, V> {
     private:
         NodeAVL<K, V>* root = nullptr;
         size_t size = 0;
+        size_t rotacoes = 0;
 
         // Retorna a altura do nó informado, ou
         // -1 caso seja um nó inválido

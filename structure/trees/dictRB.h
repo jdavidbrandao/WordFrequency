@@ -49,6 +49,9 @@ class dictRB: public dictionary<K, V> {
         // com custo O(log n)
         V& get(const K& key) override;
 
+        // Retorna número de rotações necessárias para formar a árvore
+        size_t getRotacoes();
+
         // Devolve o número de elementos armazenados no momento
         size_t length() override;
         
@@ -125,6 +128,7 @@ class dictRB: public dictionary<K, V> {
     private:
         NodeRB<K, V>* root = nullptr;
         size_t size = 0;
+        size_t rotacoes = 0;
 
         // Correção do desbalanceio após um inserção na árvore
         void fixInsert(NodeRB<K, V>* node);
