@@ -7,17 +7,22 @@
  * @copyright Copyright (c) 2026
  */
 
+#ifndef DICTHTC_H
+#define DICTHTC_H
+
 #include <iostream>
 #include <functional>
 #include <cmath>
+#include <list>
+#include <vector>
 
 #include "../dictionary.h"
 #include "fnv1a.h"
 
 template <typename Key, typename Value>
-class DictHTC: public dictionary{
+class DictHTC : public dictionary<Key, Value> {
     private:
-        std::list<std::pair<Key, Value>> table;
+        std::vector<std::list<std::pair<Key, Value>>> m_table;
         size_t m_mtable_size;
         size_t m_total_elements;
         float m_max_load_factor;
@@ -25,27 +30,31 @@ class DictHTC: public dictionary{
 
         
         
-        size_t compress(Key& k);
-        uint64_t Hasher(Key& k);
+        size_t hash_key(const Key& k);
+        void rehash(size_t new_size);
         int find_next_prime(int num);
 
     public:
         DictHTC(float max_load_factor = 0.7);
 
-        dictionary<Key, Value>* create() override;
+        dictionary<Key, Value>* create();
 
-        Value get(Key key) override;
+        Value get(Key key);
 
-        std::vector<std::pair<Key, Value>> iter() override;
+        std::vector<std::pair<Key, Value>> iter();
 
-        size_t length() override;
+        size_t length();
         
-        bool update(Key key, Value newValue) override;
-        bool contains(Key key) override;
+        bool update(Key key, Value newValue);
+        bool contains(Key key);
 
-        void insert(Key key, Value newValue) override;
-        void remove(Key key) override;
+        void insert(Key key, Value newValue);
+        void remove(Key key);
         void clear();
 
-        ~DictHTC();
+        ~DictHTC() = default;
 };
+
+#include "dictHTC.tpp"
+
+#endif
