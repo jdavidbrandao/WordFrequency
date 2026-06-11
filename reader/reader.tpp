@@ -12,13 +12,20 @@
 
 #include "reader.h"
 
+// Inicializa o locale com Boost.Locale e abre o arquivo no caminho fornecido.
 Reader::Reader(const std::string& file_path) {
     boost::locale::generator gen;
     this->loc = gen("");
     this->file_path = file_path;
     this->file.open(file_path);
+
+    if (!this->file.is_open()) {
+        throw std::runtime_error("Erro: arquivo nao encontrado: " + file_path);
+    }
+
 }
 
+// Verifica se a palavra contém apenas letras válidas (incluindo acentuadas e hifenizadas).
 bool is_valid_word(const std::string& word) {
 
     static const std::regex pattern(R"([A-Za-zÀ-ÖØ-öø-ÿ]+(?:-[A-Za-zÀ-ÖØ-öø-ÿ]+)*)"); 
@@ -27,6 +34,7 @@ bool is_valid_word(const std::string& word) {
     return std::regex_match(word, pattern);
 }
 
+// Remove pontuação nas bordas, valida e converte a palavra para minúsculas.
 std::string Reader::normalize_word(const std::string& word) const {
     std::string buffer = word;
     
@@ -44,6 +52,7 @@ std::string Reader::normalize_word(const std::string& word) const {
     return buffer;
 }
 
+// Lê a próxima linha, tokeniza e normaliza as palavras, armazenando as válidas.
 bool Reader::nextLine() {
     current_words.clear();
 
@@ -64,10 +73,12 @@ bool Reader::nextLine() {
     return false;
 }
 
+// Retorna a linha atual como referência.
 std::string& Reader::getLine() {
     return current_line;
 }
 
+// Retorna o vetor de palavras da linha atual como referência.
 std::vector<std::string>& Reader::getWords() {
     return current_words;
 }
