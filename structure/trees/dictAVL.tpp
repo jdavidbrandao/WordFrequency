@@ -5,11 +5,17 @@
 #include "dictAVL.h"
 
 
-//public
+// Implementação das funções públicas
+
+// Aloca e instancia dictAVL vazia
 template <typename K, typename V>
 dictionary<K, V>* dictAVL<K, V>::create() {
     return new dictAVL<K, V>();
 }
+
+// Percorre a árvore fazendo comparações
+// vai para a esquerda se key for menor, senão, direita
+// retorna o value caso encontrar ou lança exceção caso não
 template <typename K, typename V>
 V dictAVL<K, V>::get(K key) {
     NodeAVL<K, V>* current = root;
@@ -21,8 +27,11 @@ V dictAVL<K, V>::get(K key) {
         else
             return current->value;
     }
-    throw std::runtime_error("Chave não encontrada");
+    throw std::runtime_error("Key not found");
 }
+
+// Percorre a árvore em in-order, de formar iterativa e com pilha
+// retornando os pares chave-valor
 template <typename K, typename V>
 std::vector<std::pair<K, V>> dictAVL<K, V>::iter() {
     std::vector<std::pair<K, V>> result;
@@ -42,11 +51,14 @@ std::vector<std::pair<K, V>> dictAVL<K, V>::iter() {
     return result;
 }
 
+// Retorna o número de elementos existentes
 template <typename K, typename V>
 size_t dictAVL<K, V>::length() {
     return size;
 }
 
+// Busca a chave pela árvore e se existir faz a troca de
+// de valores
 template <typename K, typename V>
 bool dictAVL<K, V>::update(K key, V newValue) {
     NodeAVL<K, V>* current = root;
@@ -62,6 +74,8 @@ bool dictAVL<K, V>::update(K key, V newValue) {
     }
     return false;
 }
+
+// Percorre a estrtura em busca da chave
 template <typename K, typename V>
 bool dictAVL<K, V>::contains(K key) {
     NodeAVL<K, V>* current = root;
@@ -76,6 +90,9 @@ bool dictAVL<K, V>::contains(K key) {
     return false;
 }
 
+// Insere um par chave-valor na posição correta, e
+// volta subindo a estrutura fazendo os cálculos e
+// ajustes necessários
 template <typename K, typename V>
 void dictAVL<K, V>::insert(K key, V newValue) {
     NodeAVL<K, V>* newNode = new NodeAVL<K, V>(key, newValue);
@@ -95,8 +112,10 @@ void dictAVL<K, V>::insert(K key, V newValue) {
             current = current->left;
         else if (key > current->key)
             current = current->right;
-        else
+        else{
+            delete newNode;
             return;
+        }
     }
 
     NodeAVL<K, V>* parent = path.back();
@@ -106,7 +125,7 @@ void dictAVL<K, V>::insert(K key, V newValue) {
         parent->right = newNode;
     size++;
 
-    // sobe pelo caminho rebalanceando
+    // sobe pelo path rebalanceando
     for (int i = path.size() - 1; i >= 0; i--) {
         NodeAVL<K, V>* node = path[i];
         node->height = 1 + std::max(height(node->left), height(node->right));
@@ -137,78 +156,85 @@ void dictAVL<K, V>::insert(K key, V newValue) {
         }
     }
 }
+
+// Remove o nó solicitado substituindo pelo menor sucessor
+// à direita caso tenha dois filhos e volta fazendo
+// os ajustes necessários
 template <typename K, typename V>
 void dictAVL<K, V>::remove(K key) {
-    std::vector<NodeAVL<K, V>*> caminho;
-    NodeAVL<K, V>* atual = root;
+    std::vector<NodeAVL<K, V>*> path;
+    NodeAVL<K, V>* current = root;
 
-    while (atual != nullptr && atual->key != key) {
-        caminho.push_back(atual);
-        if (key < atual->key)
-            atual = atual->left;
+    while (current != nullptr && current->key != key) {
+        path.push_back(current);
+        if (key < current->key)
+            current = current->left;
         else
-            atual = atual->right;
+            current = current->right;
     }
 
-    if (atual == nullptr) return;
+    if (current == nullptr) return;
 
-    if (atual->left != nullptr && atual->right != nullptr) {
-        caminho.push_back(atual);
-        NodeAVL<K, V>* sucessor = atual->right;
-        while (sucessor->left != nullptr) {
-            caminho.push_back(sucessor);
-            sucessor = sucessor->left;
+    if (current->left != nullptr && current->right != nullptr) {
+        path.push_back(current);
+        NodeAVL<K, V>* successor = current->right;
+        while (successor->left != nullptr) {
+            path.push_back(successor);
+            successor = successor->left;
         }
-        atual->key   = sucessor->key;
-        atual->value = sucessor->value;
-        atual = sucessor;
+        current->key   = successor->key;
+        current->value = successor->value;
+        current = successor;
     }
 
-    NodeAVL<K, V>* filho = (atual->left != nullptr) ? atual->left : atual->right;
+    NodeAVL<K, V>* filho = (current->left != nullptr) ? current->left : current->right;
 
-    if (caminho.empty()) {
+    if (path.empty()) {
         root = filho;
     } else {
-        NodeAVL<K, V>* pai = caminho.back();
-        if (pai->left == atual)
+        NodeAVL<K, V>* pai = path.back();
+        if (pai->left == current)
             pai->left = filho;
         else
             pai->right = filho;
     }
 
-    delete atual;
+    delete current;
     size--;
 
-    for (int i = caminho.size() - 1; i >= 0; i--) {
-        NodeAVL<K, V>* no = caminho[i];
-        no->height = 1 + std::max(height(no->left), height(no->right));
-        int bal = balance(no);
+    for (int i = path.size() - 1; i >= 0; i--) {
+        NodeAVL<K, V>* node = path[i];
+        node->height = 1 + std::max(height(node->left), height(node->right));
+        int bal = balance(node);
 
-        NodeAVL<K, V>* novaRaiz = nullptr;
+        NodeAVL<K, V>* newRoot = nullptr;
 
-        if (bal > 1 && balance(no->left) >= 0)
-            novaRaiz = rotateRight(no);
-        else if (bal > 1 && balance(no->left) < 0) {
-            no->left = rotateLeft(no->left);
-            novaRaiz = rotateRight(no);
+        if (bal > 1 && balance(node->left) >= 0)
+            newRoot = rotateRight(node);
+        else if (bal > 1 && balance(node->left) < 0) {
+            node->left = rotateLeft(node->left);
+            newRoot = rotateRight(node);
         }
-        else if (bal < -1 && balance(no->right) <= 0)
-            novaRaiz = rotateLeft(no);
-        else if (bal < -1 && balance(no->right) > 0) {
-            no->right = rotateRight(no->right);
-            novaRaiz = rotateLeft(no);
+        else if (bal < -1 && balance(node->right) <= 0)
+            newRoot = rotateLeft(node);
+        else if (bal < -1 && balance(node->right) > 0) {
+            node->right = rotateRight(node->right);
+            newRoot = rotateLeft(node);
         }
 
-        if (novaRaiz != nullptr) {
+        if (newRoot != nullptr) {
             if (i == 0)
-                root = novaRaiz;
-            else if (caminho[i-1]->left == no)
-                caminho[i-1]->left = novaRaiz;
+                root = newRoot;
+            else if (path[i-1]->left == node)
+                path[i-1]->left = newRoot;
             else
-                caminho[i-1]->right = novaRaiz;
+                path[i-1]->right = newRoot;
         }
     }
 }
+
+// Remove todos os nós usando uma pilha em
+// um percurso post-order
 template <typename K, typename V>
 void dictAVL<K, V>::clear() {
     std::vector<NodeAVL<K, V>*> stack;
@@ -225,18 +251,24 @@ void dictAVL<K, V>::clear() {
     size = 0;
 }
 
-//private
+// Implementação das funções privadas
+
+// Retorna a altura do nó informado
+// sendo -1 caso seja inválido
 template <typename K, typename V>
 int dictAVL<K, V>::height(NodeAVL<K, V>* node) {
     if (node == nullptr) return -1;
     return node->height;
 }
+
+// Calcula o fator de balanceamento(FB) do nó
 template <typename K, typename V>
 int dictAVL<K, V>::balance(NodeAVL<K, V>* node) {
     if (node == nullptr) return 0;
     return height(node->left) - height(node->right);
 }
 
+// Realiza a rotação simples à direita
 template <typename K, typename V>
 NodeAVL<K, V>* dictAVL<K, V>::rotateRight(NodeAVL<K, V>* node) {
     NodeAVL<K, V>* newRoot = node->left;
@@ -248,6 +280,8 @@ NodeAVL<K, V>* dictAVL<K, V>::rotateRight(NodeAVL<K, V>* node) {
 
     return newRoot;
 }
+
+// Realiza a rotação simples à esquerda
 template <typename K, typename V>
 NodeAVL<K, V>* dictAVL<K, V>::rotateLeft(NodeAVL<K, V>* node) {
     NodeAVL<K, V>* newRoot = node->right;

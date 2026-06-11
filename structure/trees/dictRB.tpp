@@ -5,7 +5,9 @@
 #include "dictRB.h"
 
 
-//public
+// Implementação das funções públicas
+
+// Aloca e instancia uma dictRB vazia 
 template <typename K, typename V>
 dictionary<K, V>* dictRB<K, V>::create() {
     return new dictRB<K, V>();
@@ -198,7 +200,7 @@ void dictRB<K, V>::clear() {
 }
 
 
-//private
+// Implementação das funções privadas
 template <typename K, typename V>
 void dictRB<K, V>::fixInsert(NodeRB<K, V>* node) {
     while (node->parent != nullptr && node->parent->color == RED) {
