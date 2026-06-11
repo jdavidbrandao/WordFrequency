@@ -59,46 +59,108 @@ bool DictHTO<Key, Value, Hasher>::rehash(size_t newSize) {
 }
 
 template <typename Key, typename Value, typename Hasher>
-float DictHTO<Key, Value, Hasher>::max_load_factor(size_t table_length) {
-    return table_length / m_table_size;
-}
+bool DictHTO<Key, Value, Hasher>::rehash_down(size_t newSize) {
+    if (newSize == 0) return false;
 
-template <typename Key, typename Value, typename Hasher>
-size_t DictHTO<Key, Value, Hasher>::hash_code(Key key, size_t i) {
-    return (hasher(key) + i) % m_table_size;
-}
+    std::vector<Bucket<Key, Value>> old_table = m_table;
+    size_t oldSize = m_table_size;
+    
+    std::vector<Bucket<Key, Value>> newTable;
+    m_table_size = find_next_prime(newSize);
+    newTable.resize(m_table_size);
 
-template <typename Key, typename Value, typename Hasher>
-int DictHTO<Key, Value, Hasher>::search_for(Key key) {
-    size_t i = 0;
-    while (i < m_table_size) {
-        size_t pos = hash_code(key, i);
+    m_table = newTable;
+    m_table_length = 0;
 
-        if (m_table[pos].status == Status::EMPTY) {
-            return -1;
-        }
-
-        if (m_table[pos].status == Status::ACTIVE && m_table[pos].key == key)
-            return pos;
-
-        i++;
+    for (size_t i = 0; i < oldSize; i++) {
+        if (old_table[i].status == Status::ACTIVE)
+            insert(old_table[i].key, old_table[i].value);
     }
 
-    return -1;
+    this->max_table_size = m_table_size;
+    this->rehash_counter++;
+    
+    return true;
+
+}
+
+template <typename Key, typename Value, typename Hasher>
+float DictHTO<Key, Value, Hasher>::max_load_factor(size_t table_length) {
+    return (float) table_length / m_table_size;
+}
+
+template <typename Key, typename Value, typename Hasher>
+size_t DictHTO<Key, Value, Hasher>::hash1(const Key& key) {
+    return hasher(key) % m_table_size;
+}
+
+template <typename Key, typename Value, typename Hasher>
+size_t DictHTO<Key, Value, Hasher>::hash2(const Key& key) {
+    return 1 + (hasher(key) % (m_table_size - 1));
+}
+
+template <typename Key, typename Value, typename Hasher>
+size_t DictHTO<Key, Value, Hasher>::hash_code(const Key& key, size_t i) {
+    return (hash1(key) + i * hash2(key)) % m_table_size;
+}
+
+template <typename Key, typename Value, typename Hasher>
+SearchResult DictHTO<Key, Value, Hasher>::search_for(const Key& key) {
+    int first_deleted = -1;
+
+    for (size_t i = 0; i < m_table_size; i++) {
+        size_t pos = hash_code(key, i);
+
+        if (m_table[pos].status == Status::ACTIVE && m_table[pos].key == key) {
+            return {true, pos};
+        }
+
+        else if (m_table[pos].status == Status::DELETED) {
+            if (first_deleted == -1) {
+                first_deleted = pos;
+            }
+        }
+
+        else { // Encontrou empty
+            if (first_deleted != -1) {
+                return {false, (size_t) first_deleted};
+            }
+
+            return {false, pos};
+        }
+    }
+
+    if (first_deleted != -1) 
+        return {false, (size_t) first_deleted};
+
+    throw std::overflow_error("hash table is full!");
 }
 
 // Devolve o V value que está associado à K key informada
 template <typename Key, typename Value, typename Hasher>
 Value& DictHTO<Key, Value, Hasher>::get(const Key& key) {
-    int pos = search_for(key);
-    if (pos != -1) {
-        return m_table[pos].value;
+    float load_factor = (float) (m_table_length + 1) / m_table_size;
+
+    SearchResult result = search_for(key);
+
+    if (!result.found) {
+        if (load_factor > m_max_load_factor) {
+            rehash(m_table_size * 2);
+            result = search_for(key);
+        }
+
+        m_table[result.pos].key = key;
+        m_table[result.pos].value = Value();
+        m_table[result.pos].status = Status::ACTIVE;
+        m_table_length++;
     }
-    throw std::out_of_range("Key not found.");
+
+    return m_table[result.pos].value;
+    
 }
 
 template <typename Key, typename Value, typename Hasher>
-Value& DictHTO<Key, Value, Hasher>::operator[](Key key) {
+Value& DictHTO<Key, Value, Hasher>::operator[](const Key& key) {
     return get(key);
 }
 
@@ -117,19 +179,18 @@ size_t DictHTO<Key, Value, Hasher>::size() {
 // que foi inserida como argumento
 template <typename Key, typename Value, typename Hasher>
 bool DictHTO<Key, Value, Hasher>::update(const Key& key, const Value& newValue) {
-    int pos = search_for(key);
-    if (pos != -1) {
-        m_table[pos].value = newValue;
-        return true;
-    }
-    return false;
+    SearchResult search = search_for(key);
+    if (!search.found) return false;
+
+    m_table[search.pos].value = newValue;
+    return true;
 }
 
 // Verifica a existência da chave K key
 template <typename Key, typename Value, typename Hasher>
 bool DictHTO<Key, Value, Hasher>::contains(const Key& key) {
-    int pos = search_for(key);
-    if (pos == -1) return false;
+    SearchResult search = search_for(key);
+    if (!search.found) return false;
     return true;
 }
 
@@ -137,37 +198,34 @@ bool DictHTO<Key, Value, Hasher>::contains(const Key& key) {
 template <typename Key, typename Value, typename Hasher>
 void DictHTO<Key, Value, Hasher>::insert(const Key& key, const Value& newValue) {
     float load_factor = max_load_factor(m_table_length + 1);
+
     if (load_factor > m_max_load_factor) {
         bool r = rehash(m_table_size * 2);
         if (!r) throw std::out_of_range("HTO -> Hash Table is full.");
     }
 
-    int exists = search_for(key); // Estamos usando essa variável apenas para verificar se a chave existe na tabela
-    if (exists != -1) {
+    SearchResult search = search_for(key);
+    if (search.found) {
         return;
-    } else {
-        size_t i = 0;
-        do {
-            size_t pos = hash_code(key, i);
-            if (m_table[pos].status != Status::ACTIVE) {
-                m_table[pos].key = key;
-                m_table[pos].value = newValue;
-                m_table[pos].status = Status::ACTIVE;
-
-                m_table_length++;
-                return;
-            }
-            i++;
-        } while (i < m_table_size);
     }
+
+    m_table[search.pos].key = key;
+    m_table[search.pos].value = newValue;
+    m_table[search.pos].status = Status::ACTIVE;
+
+    m_table_length++;
 }
 
 // Remove o par chave-valor a partir da K key informada
 template <typename Key, typename Value, typename Hasher>
 void DictHTO<Key, Value, Hasher>::remove(const Key& key) {
-    int pos = search_for(key);
-    if (pos != -1) {
-        m_table[pos].status = Status::DELETED;
+    if (((float) m_table_length / m_table_size) < 0.2) {
+        rehash_down(m_table_size / 2);
+    }
+
+    SearchResult search = search_for(key);
+    if (search.found) {
+        m_table[search.pos].status = Status::DELETED;
 
         m_table_length--;
     }
@@ -177,17 +235,24 @@ void DictHTO<Key, Value, Hasher>::remove(const Key& key) {
 // removendo todos os elementos existentes
 template <typename Key, typename Value, typename Hasher>
 void DictHTO<Key, Value, Hasher>::clear() {
-    return;
+    m_table.clear();
+
+    m_table_size = find_next_prime(12);
+    m_table.resize(m_table_size);
+    
+    m_table_length = 0;
 }
 
 template <typename Key, typename Value, typename Hasher>
 int DictHTO<Key, Value, Hasher>::find_next_prime(int num) {
     int aux = num + 1;
-
+    
     while (true) {
+        int aux_sqrt = std::sqrt(aux);
+
         bool is_prime = true;
 
-        for (int i = 2; i <= std::sqrt(aux); i++) {
+        for (int i = 2; i <= aux_sqrt; i++) {
             if (aux % i == 0) {
                 is_prime = false;
                 break;

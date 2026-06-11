@@ -19,20 +19,30 @@
 #include "../dictionary.h"
 #include "fnv1a.h"
 
+struct SearchResultHTC {
+    bool found;
+    size_t m_table_pos;
+    size_t list_pos;
+};
+
 template <typename Key, typename Value, typename Hasher = FNV1A>
 class DictHTC : public dictionary<Key, Value> {
     private:
         std::vector<std::list<std::pair<Key, Value>>> m_table;
-        size_t m_mtable_size;
-        size_t m_total_elements;
+        size_t m_table_size;
+        size_t m_table_length;
         float m_max_load_factor;
         Hasher hasher;
 
         
+        size_t hash_code(const Key& k);
         
-        size_t hash_key(const Key& k);
-        void rehash(size_t new_size);
+        bool rehash(size_t new_size);
+        bool rehash_down(size_t newSize);
+
         int find_next_prime(int num);
+
+        SearchResultHTC search_for(const Key& key);
 
     public:
         DictHTC(float max_load_factor = 0.7);
@@ -40,12 +50,12 @@ class DictHTC : public dictionary<Key, Value> {
         DictHTC<Key, Value, Hasher>* create() override;
 
         Value& get(const Key& key) override;
-        Value& operator[](Key key);
+        Value& operator[](const Key& key);
 
         // iterator
         class Iterator {
             private:
-                DictHTC *dict;
+                DictHTC<Key, Value, Hasher> *dict;
                 size_t bucket;
 
 
@@ -54,7 +64,7 @@ class DictHTC : public dictionary<Key, Value> {
                 void advance_to_valid_bucket();
 
             public:
-                Iterator(DictHTC *d, size_t b);
+                Iterator(DictHTC<Key, Value, Hasher> *d, size_t b);
         
                 std::pair<Key, Value>& operator*();
                 Iterator& operator++();
@@ -73,7 +83,6 @@ class DictHTC : public dictionary<Key, Value> {
         bool contains(const Key& key) override;
 
         void insert(const Key& key, const Value& newValue) override;
-        void insert_word(const Key& key);
 
         void remove(const Key& key) override;
         void clear() override;
