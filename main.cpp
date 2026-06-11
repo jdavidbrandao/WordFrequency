@@ -41,7 +41,10 @@ int main(int argc, char* argv[]){
 
     //Inicializacao da execucao do programa a partir do modo escolhido
     if(modo == "-AVL"){
-
+        // Instancia a árvore
+        // Reader pra ler arquivo, pegar linhas e depois as palavras de cada linha
+        // Preenche a árvore
+        // Usa iterador pra escrever o csv com o Writer
     }else if(modo == "-RB"){
         
     }else if(modo == "-HTCee"){

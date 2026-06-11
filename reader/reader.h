@@ -1,0 +1,25 @@
+#ifndef READER_H
+#define READER_H
+
+#include <vector>
+#include <string>
+#include <iostream>
+
+class Reader {
+    private:
+        std::string file_path;
+        std::vector<std::string> lines;
+        size_t lines_vec_size;
+        size_t pos;
+
+        std::string normalize_word(std::string word) const;
+
+    public:
+        Reader(std::string file_path) : file_path(file_path) {};
+        std::vector<std::string> get_lines();
+        std::vector<std::string> get_words_from_line(std::string line);
+        size_t size();
+        void readlines(void);
+};
+
+#endif
