@@ -24,7 +24,7 @@ int main(int argc, char* argv[]){
     if(argc == 2 && std::string(argv[1]) == "-help"){
         std::cout << std::endl;
         std::cout << std::endl;
-        std::cout << "Uso: " << argv[0] << " <modo> <arquivo.txt>" << std::endl;
+        std::cout << "Tente: " << argv[0] << " <modo> <arquivo.txt>" << std::endl;
         std::cout << std::endl;
         std::cout << "====================================" << std::endl;
         std::cout << "               MODOS" << std::endl;
@@ -40,11 +40,11 @@ int main(int argc, char* argv[]){
         std::cout << "  Utiliza de um dicionario combinado a arvore AVL para ordenacao" << std::endl;
         std::cout << std::endl;
         std::cout << std::endl;
-        std::cout << "Arg: '-HTC'" << std::endl << "Tabela Hash" << std::endl;
+        std::cout << "Arg: '-HTC'" << std::endl << "Tabela Hash encadeamento exterior" << std::endl;
         std::cout << "  Utiliza de um dicionario combinado a uma Tabela Hash com " << std::endl << "  tratamento de coalisao por encadeamento exterior para ordenacao" << std::endl;
         std::cout << std::endl;
         std::cout << std::endl;
-        std::cout << "Arg: '-HTO'" << std::endl << "Tabela Hash com tratamento de coalisao por enderecamento aberto" << std::endl;
+        std::cout << "Arg: '-HTO'" << std::endl << "Tabela Hash enderecamento aberto" << std::endl;
         std::cout << "  Utiliza de um dicionario combinado a uma Tabela Hash com " << std::endl << "  tratamento de coalisao por enderecamento aberto para ordenacao" << std::endl;
         std::cout << std::endl;
         std::cout << std::endl;
@@ -53,7 +53,7 @@ int main(int argc, char* argv[]){
 
     // Verficacao do numero de argumentos
     if(argc != 3){
-        std::cout << "Uso incorreto, tente: " << argv[0] << " <modo> <arquivo.txt>" << std::endl;
+        std::cout << "Uso incorreto, tente: " << argv[0] << " <-help>" << std::endl;
         return 1;
     }
 
@@ -61,128 +61,135 @@ int main(int argc, char* argv[]){
     std::string modo = argv[1];
     std::string arquivo = argv[2];
 
-    Reader reader(arquivo);
-    
-    //Inicializacao da execucao do programa a partir do modo escolhido
-    if(modo == "-AVL"){
-        dictAVL<std::string, int> dict;
+    try {
+        Reader reader(arquivo);
 
-        auto inicio = std::chrono::high_resolution_clock::now();
-        
-        // Lê todas as linhas do arquivo e agrupa palavra por palavra,
-        // incrementando a frequência no dicionário ou inserindo com valor 1
-    
-        for(const std::string& palavra : reader.getWords()) {
-                if(palavra.empty()) continue;
-                if(dict.contains(palavra))
-                    dict.update(palavra, dict.get(palavra) + 1);
-                else
-                    dict.insert(palavra, 1);
-        }
-        
+        //Inicializacao da execucao do programa a partir do modo escolhido
+        if(modo == "-AVL"){
+            dictAVL<std::string, int> dict;
 
-        auto fim = std::chrono::high_resolution_clock::now();
-        auto duracao = std::chrono::duration_cast<std::chrono::milliseconds>(fim - inicio);
-
-        std::cout << "Rotacoes AVL: " << dict.getRotacoes() << std::endl;
-        std::cout << "Tempo AVL: " << duracao.count() << " ms" << std::endl;
-
-        Writer writer("saida_avl.csv", {"palavra", "frequencia"});
-        
-        // Percorre o dicionário em ordem alfabética
-        // e escreve cada par palavra-frequência no CSV de saída
-        for(auto it = dict.begin(); it != dict.end(); ++it) {
-            auto& par = *it;
-            writer.append_pair(par.first, std::to_string(par.second));
-        }
-    }else if(modo == "-RB"){
-        dictRB<std::string, int> dict;
-
-        auto inicio = std::chrono::high_resolution_clock::now();
-
-        // Lê todas as linhas do arquivo e agrupa palavra por palavra,
-        // incrementando a frequência no dicionário ou inserindo com valor 1
-        for(const std::string& palavra : reader.getWords()) {
-                if(palavra.empty()) continue;
-                if(dict.contains(palavra))
-                    dict.update(palavra, dict.get(palavra) + 1);
-                else
-                    dict.insert(palavra, 1);
-        }
-        
-
-        auto fim = std::chrono::high_resolution_clock::now();
-        auto duracao = std::chrono::duration_cast<std::chrono::milliseconds>(fim - inicio);
-
-        std::cout << "Rotacoes RB: " << dict.getRotacoes() << std::endl;
-        std::cout << "Tempo RB: " << duracao.count() << " ms" << std::endl;
-
-        Writer writer("saida_rb.csv", {"palavra", "frequencia"});
-        
-        // Percorre o dicionário em ordem alfabética
-        // e escreve cada par palavra-frequência no CSV de saída
-        for(auto it = dict.begin(); it != dict.end(); ++it) {
-            auto& par = *it;
-            writer.append_pair(par.first, std::to_string(par.second));
-        }
-    }else if(modo == "-HTC"){
-        DictHTC<std::string, int> hash_table;
-
-        auto inicio = std::chrono::high_resolution_clock::now();
-        while(reader.nextLine()) {
-            for (std::string& word : reader.getWords()) {
-                hash_table[word]++;
+            auto inicio = std::chrono::high_resolution_clock::now();
+            
+            // Lê todas as linhas do arquivo e agrupa palavra por palavra,
+            // incrementando a frequência no dicionário ou inserindo com valor 1
+            while(reader.nextLine()) {
+                for(const std::string& palavra : reader.getWords()) {
+                        if(palavra.empty()) continue;
+                        if(dict.contains(palavra))
+                            dict.update(palavra, dict.get(palavra) + 1);
+                        else
+                            dict.insert(palavra, 1);
+                }
             }
-        }
+            
+            auto fim = std::chrono::high_resolution_clock::now();
+            auto duracao = std::chrono::duration_cast<std::chrono::milliseconds>(fim - inicio);
 
-        auto fim = std::chrono::high_resolution_clock::now();
-        auto duracao = std::chrono::duration_cast<std::chrono::milliseconds>(fim - inicio);
+            std::cout << "Rotacoes AVL: " << dict.getRotacoes() << std::endl;
+            std::cout << "Tempo AVL: " << duracao.count() << " ms" << std::endl;
 
-        std::cout << "Numero de rehashes: " << hash_table.get_rehashes_counter() << std::endl;
-        std::cout << "Numero de colisoes: " << hash_table.get_collision_counter() << std::endl;
-
-        std::cout << "Tempo HTC: " << duracao.count() << " ms" << std::endl;
-
-        Writer writer("saida_htc.csv", {"palavra", "frequencia"});
-
-        for (auto &k : hash_table) {
-            std::string word = k.first;
-            int frequency = k.second;
-
-            writer.append_pair(word, std::to_string(frequency));
-        }
-
-        hash_table.clear();
-
-        
-    }else if(modo == "-HTO"){
-        DictHTO<std::string, int> hash_table;
-
-        auto inicio = std::chrono::high_resolution_clock::now();
-        while(reader.nextLine()) {
-            for (std::string& word : reader.getWords()) {
-                hash_table[word]++;
+            Writer writer("saida_avl.csv", {"palavra", "frequencia"});
+            
+            // Percorre o dicionário em ordem alfabética
+            // e escreve cada par palavra-frequência no CSV de saída
+            for(auto it = dict.begin(); it != dict.end(); ++it) {
+                auto& par = *it;
+                writer.append_pair(par.first, std::to_string(par.second));
             }
+        }else if(modo == "-RB"){
+            dictRB<std::string, int> dict;
+
+            auto inicio = std::chrono::high_resolution_clock::now();
+
+            // Lê todas as linhas do arquivo e agrupa palavra por palavra,
+            // incrementando a frequência no dicionário ou inserindo com valor 1
+            while(reader.nextLine()) {
+                for(const std::string& palavra : reader.getWords()) {
+                        if(palavra.empty()) continue;
+                        if(dict.contains(palavra))
+                            dict.update(palavra, dict.get(palavra) + 1);
+                        else
+                            dict.insert(palavra, 1);
+                }
+            }
+
+            auto fim = std::chrono::high_resolution_clock::now();
+            auto duracao = std::chrono::duration_cast<std::chrono::milliseconds>(fim - inicio);
+
+            std::cout << "Rotacoes RB: " << dict.getRotacoes() << std::endl;
+            std::cout << "Tempo RB: " << duracao.count() << " ms" << std::endl;
+
+            Writer writer("saida_rb.csv", {"palavra", "frequencia"});
+            
+            // Percorre o dicionário em ordem alfabética
+            // e escreve cada par palavra-frequência no CSV de saída
+            for(auto it = dict.begin(); it != dict.end(); ++it) {
+                auto& par = *it;
+                writer.append_pair(par.first, std::to_string(par.second));
+            }
+        }else if(modo == "-HTC"){
+            DictHTC<std::string, int> hash_table;
+
+            auto inicio = std::chrono::high_resolution_clock::now();
+            while(reader.nextLine()) {
+                for (std::string& word : reader.getWords()) {
+                    hash_table[word]++;
+                }
+            }
+
+            auto fim = std::chrono::high_resolution_clock::now();
+            auto duracao = std::chrono::duration_cast<std::chrono::milliseconds>(fim - inicio);
+
+            std::cout << "Numero de rehashes: " << hash_table.get_rehashes_counter() << std::endl;
+            std::cout << "Numero de colisoes: " << hash_table.get_collision_counter() << std::endl;
+
+            std::cout << "Tempo HTC: " << duracao.count() << " ms" << std::endl;
+
+            Writer writer("saida_htc.csv", {"palavra", "frequencia"});
+
+            for (auto &k : hash_table) {
+                std::string word = k.first;
+                int frequency = k.second;
+
+                writer.append_pair(word, std::to_string(frequency));
+            }
+
+            hash_table.clear();
+
+            
+        }else if(modo == "-HTO"){
+            DictHTO<std::string, int> hash_table;
+
+            auto inicio = std::chrono::high_resolution_clock::now();
+            while(reader.nextLine()) {
+                for (std::string& word : reader.getWords()) {
+                    hash_table[word]++;
+                }
+            }
+
+            auto fim = std::chrono::high_resolution_clock::now();
+            auto duracao = std::chrono::duration_cast<std::chrono::milliseconds>(fim - inicio);
+
+            std::cout << "Numero de rehashes: " << hash_table.get_rehashing_counter() << std::endl;
+            std::cout << "Numero de colisoes: " << hash_table.get_collision_counter() << std::endl;
+            
+            std::cout << "Tempo HTO: " << duracao.count() << " ms" << std::endl;
+
+            Writer writer("saida_hto.csv", {"palavra", "frequencia"});
+
+            for (auto &k : hash_table) {
+                writer.append_pair(k.key, std::to_string(k.value));
+            }
+
+            hash_table.clear();
+
+        }else{
+            std::cout << "Modo incorreto atribuido" << std::endl;
+            return 1;
         }
 
-        auto fim = std::chrono::high_resolution_clock::now();
-        auto duracao = std::chrono::duration_cast<std::chrono::milliseconds>(fim - inicio);
-
-        std::cout << "Numero de rehashes: " << hash_table.get_rehashing_counter() << std::endl;
-        std::cout << "Numero de colisoes: " << hash_table.get_collision_counter() << std::endl;
-        
-        std::cout << "Tempo HTO: " << duracao.count() << " ms" << std::endl;
-
-        Writer writer("saida_hto.csv", {"palavra", "frequencia"});
-
-        for (auto &k : hash_table) {
-            writer.append_pair(k.key, std::to_string(k.value));
-        }
-
-        hash_table.clear();
-
-    }else{
-        std::cout << "Modo incorreto atribuido" << std::endl;
+    } catch (const std::runtime_error& e) {
+        std::cout << e.what() << std::endl;
         return 1;
     }
 }

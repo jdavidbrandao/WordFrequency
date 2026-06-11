@@ -18,6 +18,8 @@
 #include <sstream>
 #include <boost/locale.hpp>
 
+// Classe responsável pela leitura e processamento de arquivos .txt,
+// extraindo e normalizando palavras linha por linha usando Boost.Locale.
 class Reader {
     private:
         std::ifstream file;

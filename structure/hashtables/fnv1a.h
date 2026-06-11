@@ -5,11 +5,14 @@
 #include <cstring>
 #include <string>
 
+// Implementação da função de hash FNV-1a de 64 bits.
+// Suporta strings, const char* e tipos primitivos via sobrecarga de operador.
 class FNV1A {
 private:
     static constexpr uint64_t OFFSET_BASIS = 14695981039346656037ULL;
     static constexpr uint64_t PRIME = 1099511628211ULL;
 
+    // Aplica o algoritmo FNV-1a sobre um bloco de bytes brutos.
     static uint64_t hash_bytes(const unsigned char* data, size_t size) {
         uint64_t hash = OFFSET_BASIS;
 
@@ -22,7 +25,7 @@ private:
     }
 
 public:
-    // string
+    // Sobrecarga para std::string.
     uint64_t operator()(const std::string& s) const {
         return hash_bytes(
             (const unsigned char*)s.data(),
@@ -30,7 +33,7 @@ public:
         );
     }
 
-    // const char*
+    // Sobrecarga para const char*.
     uint64_t operator()(const char* s) const {
         return hash_bytes(
             (const unsigned char*)s,
@@ -38,6 +41,7 @@ public:
         );
     }
 
+    // Sobrecarga genérica para tipos primitivos (int, float, etc.).
     template <typename T>
     uint64_t operator()(const T& value) const {
 

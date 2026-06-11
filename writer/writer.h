@@ -16,6 +16,7 @@
 #include <vector>
 #include <fstream>
 
+// Classe responsável por criar e escrever pares chave-valor em arquivos CSV.
 class Writer {
     private:
         std::string file_path;

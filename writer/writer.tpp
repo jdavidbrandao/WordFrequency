@@ -12,6 +12,7 @@
 
 #include "writer.h"
 
+// Abre o arquivo para escrita ou append, dependendo da escolha do usuário.
 Writer::Writer(std::string file_path, std::vector<std::string> columns_titles) {
     this->file_path = file_path;
     file_exists();
@@ -23,7 +24,7 @@ Writer::Writer(std::string file_path, std::vector<std::string> columns_titles) {
     }
 }
 
-
+// Escreve os títulos das colunas na primeira linha do CSV.
 void Writer::set_columns_title(std::vector<std::string> titles) {
     for (std::string title : titles) {
         this->titles.push_back(title);
@@ -41,10 +42,12 @@ void Writer::set_columns_title(std::vector<std::string> titles) {
     this->output_file << t;
 }
 
+// Escreve um par chave-valor como uma nova linha no CSV.
 void Writer::append_pair(std::string key, std::string value) {
     output_file << key << "," << value << "\n";
 }
 
+// Verifica se o arquivo já existe e pergunta ao usuário se deseja sobrescrever ou fazer append.
 void Writer::file_exists() {
     std::ifstream file(this->file_path);
     if (file.good()) {
