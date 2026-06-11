@@ -6,6 +6,9 @@
  *
  * @copyright Copyright (c) 2026
  */
+#ifndef DICTHTO_H
+#define DICTHTO_H
+
 
 #include "dictionary.h"
 
@@ -29,3 +32,6 @@ class dictHTO: public dictionary{
         
 
 };
+
+
+#endif
