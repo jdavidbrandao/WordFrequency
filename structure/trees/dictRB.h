@@ -1,3 +1,12 @@
+/**
+ * @file dictRB.h
+ * @author João David Brandão de Araújo, João Eduardo Rabelo de Medeiros
+ * @brief Definição dos cabeçalhos dos métodos
+ * @date 2026.1
+ *
+ * @copyright Copyright (c) 2026
+ */
+
 #ifndef DICTRB_H
 #define DICTRB_H
 #include <vector>

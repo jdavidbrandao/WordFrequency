@@ -1,3 +1,12 @@
+/**
+ * @file main.cpp
+ * @author João David Brandão de Araújo, João Eduardo Rabelo de Medeiros
+ * @brief Arquivo principal para execução do projeto
+ * @date 2026.1
+ *
+ * @copyright Copyright (c) 2026
+ */
+
 #include <iostream>
 #include <string>
 

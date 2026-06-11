@@ -1,3 +1,12 @@
+/**
+ * @file writer.cpp
+ * @author João David Brandão de Araújo, João Eduardo Rabelo de Medeiros
+ * @brief Implementação das funções do writer
+ * @date 2026.1
+ *
+ * @copyright Copyright (c) 2026
+ */
+
 #include "writer.h"
 
 void Writer::set_columns_title(std::vector<std::string> titles) {
