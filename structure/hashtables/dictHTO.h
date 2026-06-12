@@ -36,6 +36,8 @@ struct Bucket {
     // Se não tivermos um valor para inserir, apenas colocamos o Status
     Bucket() : status(Status::EMPTY), key(), value(){};
     Bucket(Key newkey, Value newvalue, Status newstatus) : status(newstatus), key(newkey), value(newvalue) {};
+
+    bool operator<(const Bucket<Key, Value> &other) const;
 };
 
 // Struct para armazenar o resultado das buscas no método search_for
@@ -130,7 +132,6 @@ class DictHTO : public dictionary <Key, Value> {
         Iterator begin();
         // Retorna iterador que aponta para o fim da tabela
         Iterator end();
-
 
         // Métodos pra obter as métricas
         int get_rehashing_counter();

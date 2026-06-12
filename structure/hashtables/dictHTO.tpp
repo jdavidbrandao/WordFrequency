@@ -347,6 +347,11 @@ void DictHTO<Key, Value, Hasher>::clear() {
     m_table_length = 0;
 }
 
+template <typename Key, typename Value>
+bool Bucket<Key, Value>::operator<(const Bucket<Key, Value> &other) const {
+    return key < other.key;
+}
+
 /** 
  * @brief método que busca o próximo número primo
  * 

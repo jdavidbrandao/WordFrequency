@@ -131,6 +131,7 @@ int main(int argc, char* argv[]){
             DictHTC<std::string, int> hash_table;
 
             auto inicio = std::chrono::high_resolution_clock::now();
+
             while(reader.nextLine()) {
                 for (std::string& word : reader.getWords()) {
                     hash_table[word]++;
@@ -147,14 +148,17 @@ int main(int argc, char* argv[]){
 
             Writer writer("saida_htc.csv", {"palavra", "frequencia"});
 
+            std::vector<std::pair<std::string, int>> copia;
             for (auto &k : hash_table) {
-                std::string word = k.first;
-                int frequency = k.second;
-
-                writer.append_pair(word, std::to_string(frequency));
+                copia.push_back(k);
+            }
+            hash_table.clear();
+            
+            std::sort(copia.begin(), copia.end());
+            for (auto &k : copia) {
+                writer.append_pair(k.first, std::to_string(k.second));
             }
 
-            hash_table.clear();
 
             
         }else if(modo == "-HTO"){
@@ -177,11 +181,18 @@ int main(int argc, char* argv[]){
 
             Writer writer("saida_hto.csv", {"palavra", "frequencia"});
 
+            std::vector<Bucket<std::string, int>> copia;
+
             for (auto &k : hash_table) {
+                copia.push_back(k);
+            }
+            hash_table.clear();
+            
+            std::sort(copia.begin(), copia.end());
+            for (auto &k : copia) {
                 writer.append_pair(k.key, std::to_string(k.value));
             }
 
-            hash_table.clear();
 
         }else{
             std::cout << "Modo incorreto atribuido" << std::endl;
