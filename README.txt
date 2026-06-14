@@ -1,5 +1,5 @@
 @João David Brandão de Araújo
-@João Eduardo Rabelo de MedeiroS
+@João Eduardo Rabelo de Medeiros
 
 Necessario instalar a bib. boost:
 sudo apt install libboost-locale-dev
