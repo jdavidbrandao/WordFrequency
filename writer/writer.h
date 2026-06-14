@@ -22,9 +22,7 @@ class Writer {
         std::string file_path;
         std::vector<std::string> titles;
         std::ofstream output_file;
-        bool overwrite;
 
-        void file_exists();
         void set_columns_title(std::vector<std::string> titles);
     public:
         Writer(std::string file_path, std::vector<std::string> columns_titles = {"word", "count"});

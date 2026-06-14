@@ -10,6 +10,7 @@
 #include <iostream>
 #include <string>
 #include <chrono>
+#include <algorithm>
 
 #include "reader/reader.h"
 #include "writer/writer.h"
@@ -18,6 +19,17 @@
 #include "structure/trees/dictRB.h"
 #include "structure/hashtables/dictHTC.h"
 #include "structure/hashtables/dictHTO.h"
+
+// Comparador de strings usando o collator do Boost.Locale
+// garante ordenação correta de palavras com acentos e caracteres especiais
+struct LocaleComparator {
+    std::locale loc;
+    LocaleComparator(const std::locale& l) : loc(l) {}
+    int operator()(const std::string& a, const std::string& b) const {
+        auto& col = std::use_facet<boost::locale::collator<char>>(loc);
+        return col.compare(boost::locale::collate_level::primary, a, b);
+    }
+};
 
 int main(int argc, char* argv[]){
     // Guia para uso
@@ -61,12 +73,16 @@ int main(int argc, char* argv[]){
     std::string modo = argv[1];
     std::string arquivo = argv[2];
 
+    std::string nome_base = arquivo.substr(arquivo.find_last_of("/\\") + 1);
+    nome_base = nome_base.substr(0, nome_base.find_last_of('.'));
+
     try {
         Reader reader(arquivo);
+        LocaleComparator cmp(reader.getLocale());
 
         //Inicializacao da execucao do programa a partir do modo escolhido
         if(modo == "-AVL"){
-            dictAVL<std::string, int> dict;
+            dictAVL<std::string, int, LocaleComparator> dict(cmp);
 
             auto inicio = std::chrono::high_resolution_clock::now();
             
@@ -88,7 +104,7 @@ int main(int argc, char* argv[]){
             std::cout << "Rotacoes AVL: " << dict.getRotacoes() << std::endl;
             std::cout << "Tempo AVL: " << duracao.count() << " ms" << std::endl;
 
-            Writer writer("saida_avl.csv", {"palavra", "frequencia"});
+            Writer writer(nome_base + "_avl.csv", {"palavra", "frequencia"});
             
             // Percorre o dicionário em ordem alfabética
             // e escreve cada par palavra-frequência no CSV de saída
@@ -97,7 +113,7 @@ int main(int argc, char* argv[]){
                 writer.append_pair(par.first, std::to_string(par.second));
             }
         }else if(modo == "-RB"){
-            dictRB<std::string, int> dict;
+            dictRB<std::string, int, LocaleComparator> dict(cmp);
 
             auto inicio = std::chrono::high_resolution_clock::now();
 
@@ -119,7 +135,7 @@ int main(int argc, char* argv[]){
             std::cout << "Rotacoes RB: " << dict.getRotacoes() << std::endl;
             std::cout << "Tempo RB: " << duracao.count() << " ms" << std::endl;
 
-            Writer writer("saida_rb.csv", {"palavra", "frequencia"});
+            Writer writer(nome_base + "_rb.csv", {"palavra", "frequencia"});
             
             // Percorre o dicionário em ordem alfabética
             // e escreve cada par palavra-frequência no CSV de saída
@@ -146,7 +162,7 @@ int main(int argc, char* argv[]){
 
             std::cout << "Tempo HTC: " << duracao.count() << " ms" << std::endl;
 
-            Writer writer("saida_htc.csv", {"palavra", "frequencia"});
+            Writer writer(nome_base + "_htc.csv", {"palavra", "frequencia"});
 
             std::vector<std::pair<std::string, int>> copia;
             for (auto &k : hash_table) {
@@ -154,13 +170,14 @@ int main(int argc, char* argv[]){
             }
             hash_table.clear();
             
-            std::sort(copia.begin(), copia.end());
+            // Ordena usando collator do Boost para respeitar acentuação
+            std::sort(copia.begin(), copia.end(), [&](const auto& a, const auto& b) {
+                return cmp(a.first, b.first) < 0;
+            });
             for (auto &k : copia) {
                 writer.append_pair(k.first, std::to_string(k.second));
             }
 
-
-            
         }else if(modo == "-HTO"){
             DictHTO<std::string, int> hash_table;
 
@@ -179,20 +196,21 @@ int main(int argc, char* argv[]){
             
             std::cout << "Tempo HTO: " << duracao.count() << " ms" << std::endl;
 
-            Writer writer("saida_hto.csv", {"palavra", "frequencia"});
+            Writer writer(nome_base + "_hto.csv", {"palavra", "frequencia"});
 
             std::vector<Bucket<std::string, int>> copia;
-
             for (auto &k : hash_table) {
                 copia.push_back(k);
             }
             hash_table.clear();
             
-            std::sort(copia.begin(), copia.end());
+            // Ordena usando collator do Boost para respeitar acentuação
+            std::sort(copia.begin(), copia.end(), [&](const auto& a, const auto& b) {
+                return cmp(a.key, b.key) < 0;
+            });
             for (auto &k : copia) {
                 writer.append_pair(k.key, std::to_string(k.value));
             }
-
 
         }else{
             std::cout << "Modo incorreto atribuido" << std::endl;

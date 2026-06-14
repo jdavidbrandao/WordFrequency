@@ -16,6 +16,7 @@
 
 
 #include "../dictionary.h"
+#include "comparator.h"
 
 
 
@@ -34,7 +35,7 @@ struct NodeAVL {
 // Dicionário chave-valor construído com base em uma árvore AVL
 // o balanceamento é feito após cada inserção ou remoção
 // com todas os métodos básicos da AVL iterativos e com complexidade O(log n)
-template <typename K, typename V>
+template <typename K, typename V, typename Comparator = DefaultComparator<K>>
 class dictAVL: public dictionary<K, V> {
     public:
         // Cria uma versão vazia de dictAVL
@@ -71,6 +72,9 @@ class dictAVL: public dictionary<K, V> {
             clear();
         }
 
+        // Construtor que recebe um comparador customizado
+        dictAVL(const Comparator& comparator = Comparator()) : cmp(comparator) {}
+        
         // A classe iterador percorre toda a estrutura in-order de forma iterativa
         // usando uma pilha como estrutura auxiliar e dessa maneira
         // não visita toda a árvore de uma vez só evitando stack overflow
@@ -122,6 +126,7 @@ class dictAVL: public dictionary<K, V> {
         NodeAVL<K, V>* root = nullptr;
         size_t size = 0;
         size_t rotacoes = 0;
+        Comparator cmp;
 
         // Retorna a altura do nó informado, ou
         // -1 caso seja um nó inválido

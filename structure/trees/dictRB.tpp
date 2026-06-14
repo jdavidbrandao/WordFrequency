@@ -10,7 +10,6 @@
 #ifndef DICTRB_TPP
 #define DICTRB_TPP
 
-
 #include "dictRB.h"
 
 
@@ -20,21 +19,22 @@
 
 
 // Aloca e instancia uma dictRB vazia 
-template <typename K, typename V>
-dictionary<K, V>* dictRB<K, V>::create() {
-    return new dictRB<K, V>();
+template <typename K, typename V, typename Comparator>
+dictionary<K, V>* dictRB<K, V, Comparator>::create() {
+    return new dictRB<K, V, Comparator>(cmp);
 }
 
 // Percorre a árvore fazendo comparações
 // vai para a esquerda se key for menor, senão, direita
 // retorna o value caso encontrar ou lança exceção caso não
-template <typename K, typename V>
-V& dictRB<K, V>::get(const K& key) {
+template <typename K, typename V, typename Comparator>
+V& dictRB<K, V, Comparator>::get(const K& key) {
     NodeRB<K, V>* current = root;
     while (current != nullptr) {
-        if (key < current->data.first)
+        int c = cmp(key, current->data.first);
+        if (c < 0)
             current = current->left;
-        else if (key > current->data.first)
+        else if (c > 0)
             current = current->right;
         else
             return current->data.second;
@@ -43,26 +43,27 @@ V& dictRB<K, V>::get(const K& key) {
 }
 
 // Retorna número de rotações necessárias para formar a árvore
-template <typename K, typename V>
-size_t dictRB<K, V>::getRotacoes() { 
+template <typename K, typename V, typename Comparator>
+size_t dictRB<K, V, Comparator>::getRotacoes() { 
     return rotacoes; 
 }
 
 // Retorna o número de elementos existentes
-template <typename K, typename V>
-size_t dictRB<K, V>::length() {
+template <typename K, typename V, typename Comparator>
+size_t dictRB<K, V, Comparator>::length() {
     return size;
 }
 
 // Busca a chave pela árvore e se existir faz a troca de
 // de valores
-template <typename K, typename V>
-bool dictRB<K, V>::update(const K& key, const V& newValue) {
+template <typename K, typename V, typename Comparator>
+bool dictRB<K, V, Comparator>::update(const K& key, const V& newValue) {
     NodeRB<K, V>* current = root;
     while (current != nullptr) {
-        if (key < current->data.first)
+        int c = cmp(key, current->data.first);
+        if (c < 0)
             current = current->left;
-        else if (key > current->data.first)
+        else if (c > 0)
             current = current->right;
         else {
             current->data.second = newValue;
@@ -73,13 +74,14 @@ bool dictRB<K, V>::update(const K& key, const V& newValue) {
 }
 
 // Percorre a estrtura em busca da chave
-template <typename K, typename V>
-bool dictRB<K, V>::contains(const K& key) {
+template <typename K, typename V, typename Comparator>
+bool dictRB<K, V, Comparator>::contains(const K& key) {
     NodeRB<K, V>* current = root;
     while (current != nullptr) {
-        if (key < current->data.first)
+        int c = cmp(key, current->data.first);
+        if (c < 0)
             current = current->left;
-        else if (key > current->data.first)
+        else if (c > 0)
             current = current->right;
         else
             return true;
@@ -90,8 +92,8 @@ bool dictRB<K, V>::contains(const K& key) {
 // Insere um novo nó RED na posição correta, se a árvore
 // estiver vazia insere um BLACK como raiz e ao final
 // chama as funções de correção
-template <typename K, typename V>
-void dictRB<K, V>::insert(const K& key, const V& newValue) {
+template <typename K, typename V, typename Comparator>
+void dictRB<K, V, Comparator>::insert(const K& key, const V& newValue) {
     NodeRB<K, V>* newNode = new NodeRB<K, V>(key, newValue);
 
     if (root == nullptr) {
@@ -106,9 +108,10 @@ void dictRB<K, V>::insert(const K& key, const V& newValue) {
 
     while (current != nullptr) {
         parent = current;
-        if (key < current->data.first)
+        int c = cmp(key, current->data.first);
+        if (c < 0)
             current = current->left;
-        else if (key > current->data.first)
+        else if (c > 0)
             current = current->right;
         else {
             delete newNode;
@@ -117,7 +120,7 @@ void dictRB<K, V>::insert(const K& key, const V& newValue) {
     }
 
     newNode->parent = parent;
-    if (key < parent->data.first)
+    if (cmp(key, parent->data.first) < 0)
         parent->left = newNode;
     else
         parent->right = newNode;
@@ -128,12 +131,12 @@ void dictRB<K, V>::insert(const K& key, const V& newValue) {
 
 // Localiza o nó e remove se adequando para todos
 // os casos especias da Red Black
-template <typename K, typename V>
-void dictRB<K, V>::remove(const K& key) {
+template <typename K, typename V, typename Comparator>
+void dictRB<K, V, Comparator>::remove(const K& key) {
     NodeRB<K, V>* node = root;
 
-    while (node != nullptr && node->data.first != key) {
-        if (key < node->data.first)
+    while (node != nullptr && cmp(key, node->data.first) != 0) {
+        if (cmp(key, node->data.first) < 0)
             node = node->left;
         else
             node = node->right;
@@ -200,8 +203,8 @@ void dictRB<K, V>::remove(const K& key) {
 }
 
 // Remove todos os nós iterativamente usando pilha
-template <typename K, typename V>
-void dictRB<K, V>::clear() {
+template <typename K, typename V, typename Comparator>
+void dictRB<K, V, Comparator>::clear() {
     std::vector<NodeRB<K, V>*> stack;
     if (root != nullptr) stack.push_back(root);
 
@@ -219,8 +222,8 @@ void dictRB<K, V>::clear() {
 
 // Empilha o nó atual e todos os seus descendentes à esquerda
 // garantindo que o topo da pilha seja sempre o próximo elemento para vistar
-template <typename K, typename V>
-void dictRB<K, V>::Iterator::pushLeft(NodeRB<K, V>* node) {
+template <typename K, typename V, typename Comparator>
+void dictRB<K, V, Comparator>::Iterator::pushLeft(NodeRB<K, V>* node) {
     while (node != nullptr) {
         pilha.push(node);
         node = node->left;
@@ -228,21 +231,21 @@ void dictRB<K, V>::Iterator::pushLeft(NodeRB<K, V>* node) {
 }
 
 // Inicializaçao do iterator com a chamada do método auxiliar pushleft()
-template <typename K, typename V>
-dictRB<K, V>::Iterator::Iterator(NodeRB<K, V>* root) {
+template <typename K, typename V, typename Comparator>
+dictRB<K, V, Comparator>::Iterator::Iterator(NodeRB<K, V>* root) {
     pushLeft(root);
 }
 
 // Retorna a referência do par chave-valor
-template <typename K, typename V>
-std::pair<K, V>& dictRB<K, V>::Iterator::operator*() {
+template <typename K, typename V, typename Comparator>
+std::pair<K, V>& dictRB<K, V, Comparator>::Iterator::operator*() {
     return pilha.top()->data;
 }
 
 // Avança o nó desempilhando-o e empilhando seu filho à direita e toda a sua
 // sub-árvore à esquerda
-template <typename K, typename V>
-typename dictRB<K, V>::Iterator& dictRB<K, V>::Iterator::operator++() {
+template <typename K, typename V, typename Comparator>
+typename dictRB<K, V, Comparator>::Iterator& dictRB<K, V, Comparator>::Iterator::operator++() {
     NodeRB<K, V>* node = pilha.top();
     pilha.pop();
     pushLeft(node->right);
@@ -250,28 +253,28 @@ typename dictRB<K, V>::Iterator& dictRB<K, V>::Iterator::operator++() {
 }
 
 // Verifica se dois iterators estão no mesmo nó ou nó fim
-template <typename K, typename V>
-bool dictRB<K, V>::Iterator::operator==(const Iterator& other) const {
+template <typename K, typename V, typename Comparator>
+bool dictRB<K, V, Comparator>::Iterator::operator==(const Iterator& other) const {
     if (pilha.empty() && other.pilha.empty()) return true;
     if (pilha.empty() || other.pilha.empty()) return false;
     return pilha.top() == other.pilha.top();
 }
 
 // Verifica se os iteradors estão em nós distintos
-template <typename K, typename V>
-bool dictRB<K, V>::Iterator::operator!=(const Iterator& other) const {
+template <typename K, typename V, typename Comparator>
+bool dictRB<K, V, Comparator>::Iterator::operator!=(const Iterator& other) const {
     return !(*this == other);
 }
 
 // Coloca o iterator no menor elemento para iniciar o percurso pela árvore
-template <typename K, typename V>
-typename dictRB<K, V>::Iterator dictRB<K, V>::begin() {
+template <typename K, typename V, typename Comparator>
+typename dictRB<K, V, Comparator>::Iterator dictRB<K, V, Comparator>::begin() {
     return Iterator(root);
 }
 
 // Determina o fim da estrutura que acaba quando o iterator se igual ao end()
-template <typename K, typename V>
-typename dictRB<K, V>::Iterator dictRB<K, V>::end() {
+template <typename K, typename V, typename Comparator>
+typename dictRB<K, V, Comparator>::Iterator dictRB<K, V, Comparator>::end() {
     return Iterator(nullptr);
 }
 
@@ -283,8 +286,8 @@ typename dictRB<K, V>::Iterator dictRB<K, V>::end() {
 
 // Balanceia a árvore novamente aplicando as propriedades
 // e rotações adequadas após inserir
-template <typename K, typename V>
-void dictRB<K, V>::fixInsert(NodeRB<K, V>* node) {
+template <typename K, typename V, typename Comparator>
+void dictRB<K, V, Comparator>::fixInsert(NodeRB<K, V>* node) {
     while (node->parent != nullptr && node->parent->color == RED) {
         NodeRB<K, V>* parent = node->parent;
         NodeRB<K, V>* grandparent = parent->parent;
@@ -336,8 +339,8 @@ void dictRB<K, V>::fixInsert(NodeRB<K, V>* node) {
 
 // Balanceia a árvore novamente aplicando as propriedades
 // e rotações adequadas após remover
-template <typename K, typename V>
-void dictRB<K, V>::fixRemove(NodeRB<K, V>* node, NodeRB<K, V>* parent) {
+template <typename K, typename V, typename Comparator>
+void dictRB<K, V, Comparator>::fixRemove(NodeRB<K, V>* node, NodeRB<K, V>* parent) {
     while (node != root && (node == nullptr || node->color == BLACK)) {
         if (node == parent->left) {
             NodeRB<K, V>* sibling = parent->right;
@@ -404,8 +407,8 @@ void dictRB<K, V>::fixRemove(NodeRB<K, V>* node, NodeRB<K, V>* parent) {
 
 // Implementa a rotação simples à esquerda e atualiza
 // os ponteiros necessários
-template <typename K, typename V>
-NodeRB<K, V>* dictRB<K, V>::rotateLeft(NodeRB<K, V>* node) {
+template <typename K, typename V, typename Comparator>
+NodeRB<K, V>* dictRB<K, V, Comparator>::rotateLeft(NodeRB<K, V>* node) {
     rotacoes++;
     NodeRB<K, V>* newRoot = node->right;
     node->right = newRoot->left;
@@ -430,8 +433,8 @@ NodeRB<K, V>* dictRB<K, V>::rotateLeft(NodeRB<K, V>* node) {
 
 // Implementa a rotação simples à direita e atualiza
 // os ponteiros necessários
-template <typename K, typename V>
-NodeRB<K, V>* dictRB<K, V>::rotateRight(NodeRB<K, V>* node) {
+template <typename K, typename V, typename Comparator>
+NodeRB<K, V>* dictRB<K, V, Comparator>::rotateRight(NodeRB<K, V>* node) {
     rotacoes++;
     NodeRB<K, V>* newRoot = node->left;
     node->left = newRoot->right;

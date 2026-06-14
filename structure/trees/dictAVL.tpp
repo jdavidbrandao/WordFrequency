@@ -10,7 +10,6 @@
 #ifndef DICTAVL_TPP
 #define DICTAVL_TPP
 
-
 #include "dictAVL.h"
 
 
@@ -20,21 +19,22 @@
 
 
 // Aloca e instancia dictAVL vazia
-template <typename K, typename V>
-dictionary<K, V>* dictAVL<K, V>::create() {
-    return new dictAVL<K, V>();
+template <typename K, typename V, typename Comparator>
+dictionary<K, V>* dictAVL<K, V, Comparator>::create() {
+    return new dictAVL<K, V, Comparator>(cmp);
 }
 
 // Percorre a árvore fazendo comparações
 // vai para a esquerda se key for menor, senão, direita
 // retorna o value caso encontrar ou lança exceção caso não
-template <typename K, typename V>
-V& dictAVL<K, V>::get(const K& key) {
+template <typename K, typename V, typename Comparator>
+V& dictAVL<K, V, Comparator>::get(const K& key) {
     NodeAVL<K, V>* current = root;
     while (current != nullptr) {
-        if (key < current->data.first)
+        int c = cmp(key, current->data.first);
+        if (c < 0)
             current = current->left;
-        else if (key > current->data.first)
+        else if (c > 0)
             current = current->right;
         else
             return current->data.second;
@@ -43,26 +43,27 @@ V& dictAVL<K, V>::get(const K& key) {
 }
 
 // Retorna número de rotações necessárias para formar a árvore
-template <typename K, typename V>
-size_t dictAVL<K, V>::getRotacoes() { 
+template <typename K, typename V, typename Comparator>
+size_t dictAVL<K, V, Comparator>::getRotacoes() { 
     return rotacoes; 
 }
 
 // Retorna o número de elementos existentes
-template <typename K, typename V>
-size_t dictAVL<K, V>::length() {
+template <typename K, typename V, typename Comparator>
+size_t dictAVL<K, V, Comparator>::length() {
     return size;
 }
 
 // Busca a chave pela árvore e se existir faz a troca de
 // de valores
-template <typename K, typename V>
-bool dictAVL<K, V>::update(const K& key, const V& newValue) {
+template <typename K, typename V, typename Comparator>
+bool dictAVL<K, V, Comparator>::update(const K& key, const V& newValue) {
     NodeAVL<K, V>* current = root;
     while (current != nullptr) {
-        if (key < current->data.first)
+        int c = cmp(key, current->data.first);
+        if (c < 0)
             current = current->left;
-        else if (key > current->data.first)
+        else if (c > 0)
             current = current->right;
         else {
             current->data.second = newValue;
@@ -73,13 +74,14 @@ bool dictAVL<K, V>::update(const K& key, const V& newValue) {
 }
 
 // Percorre a estrutura em busca da chave
-template <typename K, typename V>
-bool dictAVL<K, V>::contains(const K& key) {
+template <typename K, typename V, typename Comparator>
+bool dictAVL<K, V, Comparator>::contains(const K& key) {
     NodeAVL<K, V>* current = root;
     while (current != nullptr) {
-        if (key < current->data.first)
+        int c = cmp(key, current->data.first);
+        if (c < 0)
             current = current->left;
-        else if (key > current->data.first)
+        else if (c > 0)
             current = current->right;
         else
             return true;
@@ -90,8 +92,8 @@ bool dictAVL<K, V>::contains(const K& key) {
 // Insere um par chave-valor na posição correta, e
 // volta subindo a estrutura fazendo os cálculos e
 // ajustes necessários
-template <typename K, typename V>
-void dictAVL<K, V>::insert(const K& key, const V& newValue) {
+template <typename K, typename V, typename Comparator>
+void dictAVL<K, V, Comparator>::insert(const K& key, const V& newValue) {
     NodeAVL<K, V>* newNode = new NodeAVL<K, V>(key, newValue);
 
     if (root == nullptr) {
@@ -105,9 +107,10 @@ void dictAVL<K, V>::insert(const K& key, const V& newValue) {
 
     while (current != nullptr) {
         path.push_back(current);
-        if (key < current->data.first)
+        int c = cmp(key, current->data.first);
+        if (c < 0)
             current = current->left;
-        else if (key > current->data.first)
+        else if (c > 0)
             current = current->right;
         else{
             delete newNode;
@@ -116,7 +119,7 @@ void dictAVL<K, V>::insert(const K& key, const V& newValue) {
     }
 
     NodeAVL<K, V>* parent = path.back();
-    if (key < parent->data.first)
+    if (cmp(key, parent->data.first) < 0)
         parent->left = newNode;
     else
         parent->right = newNode;
@@ -130,15 +133,15 @@ void dictAVL<K, V>::insert(const K& key, const V& newValue) {
 
         NodeAVL<K, V>* newRoot = nullptr;
 
-        if (bal > 1 && key < node->left->data.first)       // esquerda-esquerda
+        if (bal > 1 && cmp(key, node->left->data.first) < 0)       // esquerda-esquerda
             newRoot = rotateRight(node);
-        else if (bal < -1 && key > node->right->data.first) // direita-direita
+        else if (bal < -1 && cmp(key, node->right->data.first) > 0) // direita-direita
             newRoot = rotateLeft(node);
-        else if (bal > 1 && key > node->left->data.first) { // esquerda-direita
+        else if (bal > 1 && cmp(key, node->left->data.first) > 0) { // esquerda-direita
             node->left = rotateLeft(node->left);
             newRoot = rotateRight(node);
         }
-        else if (bal < -1 && key < node->right->data.first) { // direita-esquerda
+        else if (bal < -1 && cmp(key, node->right->data.first) < 0) { // direita-esquerda
             node->right = rotateRight(node->right);
             newRoot = rotateLeft(node);
         }
@@ -158,14 +161,14 @@ void dictAVL<K, V>::insert(const K& key, const V& newValue) {
 // se não possuir filhos é removido diretamente
 // se tiver apenas um filho é reposicionado por ele
 // se tiver dois é substituido pelo seu menor sucessor do filho direito
-template <typename K, typename V>
-void dictAVL<K, V>::remove(const K& key) {
+template <typename K, typename V, typename Comparator>
+void dictAVL<K, V, Comparator>::remove(const K& key) {
     std::vector<NodeAVL<K, V>*> path;
     NodeAVL<K, V>* current = root;
 
-    while (current != nullptr && current->data.first != key) {
+    while (current != nullptr && cmp(key, current->data.first) != 0) {
         path.push_back(current);
-        if (key < current->data.first)
+        if (cmp(key, current->data.first) < 0)
             current = current->left;
         else
             current = current->right;
@@ -231,8 +234,8 @@ void dictAVL<K, V>::remove(const K& key) {
 
 // Remove todos os nós usando uma pilha em
 // um percurso post-order
-template <typename K, typename V>
-void dictAVL<K, V>::clear() {
+template <typename K, typename V, typename Comparator>
+void dictAVL<K, V, Comparator>::clear() {
     std::vector<NodeAVL<K, V>*> stack;
     if (root != nullptr) stack.push_back(root);
 
@@ -250,8 +253,8 @@ void dictAVL<K, V>::clear() {
 
 // Empilha o nó atual e todos os seus descendentes à esquerda
 // garantindo que o topo da pilha seja sempre o próximo elemento para vistar
-template <typename K, typename V>
-void dictAVL<K, V>::Iterator::pushLeft(NodeAVL<K, V>* node) {
+template <typename K, typename V, typename Comparator>
+void dictAVL<K, V, Comparator>::Iterator::pushLeft(NodeAVL<K, V>* node) {
     while (node != nullptr) {
         pilha.push(node);
         node = node->left;
@@ -259,21 +262,21 @@ void dictAVL<K, V>::Iterator::pushLeft(NodeAVL<K, V>* node) {
 }
 
 // Inicializaçao do iterator com a chamada do método auxiliar pushleft()
-template <typename K, typename V>
-dictAVL<K, V>::Iterator::Iterator(NodeAVL<K, V>* root) {
+template <typename K, typename V, typename Comparator>
+dictAVL<K, V, Comparator>::Iterator::Iterator(NodeAVL<K, V>* root) {
     pushLeft(root);
 }
 
 // Retorna a referência do par chave-valor
-template <typename K, typename V>
-std::pair<K, V>& dictAVL<K, V>::Iterator::operator*() {
+template <typename K, typename V, typename Comparator>
+std::pair<K, V>& dictAVL<K, V, Comparator>::Iterator::operator*() {
     return pilha.top()->data;
 }
 
 // Avança o nó desempilhando-o e empilhando seu filho à direita e toda a sua
 // sub-árvore à esquerda
-template <typename K, typename V>
-typename dictAVL<K, V>::Iterator& dictAVL<K, V>::Iterator::operator++() {
+template <typename K, typename V, typename Comparator>
+typename dictAVL<K, V, Comparator>::Iterator& dictAVL<K, V, Comparator>::Iterator::operator++() {
     NodeAVL<K, V>* node = pilha.top();
     pilha.pop();
     pushLeft(node->right);
@@ -281,28 +284,28 @@ typename dictAVL<K, V>::Iterator& dictAVL<K, V>::Iterator::operator++() {
 }
 
 // Verifica se dois iterators estão no mesmo nó ou nó fim
-template <typename K, typename V>
-bool dictAVL<K, V>::Iterator::operator==(const Iterator& other) const {
+template <typename K, typename V, typename Comparator>
+bool dictAVL<K, V, Comparator>::Iterator::operator==(const Iterator& other) const {
     if (pilha.empty() && other.pilha.empty()) return true;
     if (pilha.empty() || other.pilha.empty()) return false;
     return pilha.top() == other.pilha.top();
 }
 
 // Verifica se os iteradors estão em nós distintos
-template <typename K, typename V>
-bool dictAVL<K, V>::Iterator::operator!=(const Iterator& other) const {
+template <typename K, typename V, typename Comparator>
+bool dictAVL<K, V, Comparator>::Iterator::operator!=(const Iterator& other) const {
     return !(*this == other);
 }
 
 // Coloca o iterator no menor elemento para iniciar o percurso pela árvore
-template <typename K, typename V>
-typename dictAVL<K, V>::Iterator dictAVL<K, V>::begin() {
+template <typename K, typename V, typename Comparator>
+typename dictAVL<K, V, Comparator>::Iterator dictAVL<K, V, Comparator>::begin() {
     return Iterator(root);
 }
 
 // Determina o fim da estrutura que acaba quando o iterator se igual ao end()
-template <typename K, typename V>
-typename dictAVL<K, V>::Iterator dictAVL<K, V>::end() {
+template <typename K, typename V, typename Comparator>
+typename dictAVL<K, V, Comparator>::Iterator dictAVL<K, V, Comparator>::end() {
     return Iterator(nullptr);
 }
 
@@ -314,22 +317,22 @@ typename dictAVL<K, V>::Iterator dictAVL<K, V>::end() {
 
 // Retorna a altura do nó informado
 // sendo -1 caso seja inválido
-template <typename K, typename V>
-int dictAVL<K, V>::height(NodeAVL<K, V>* node) {
+template <typename K, typename V, typename Comparator>
+int dictAVL<K, V, Comparator>::height(NodeAVL<K, V>* node) {
     if (node == nullptr) return -1;
     return node->height;
 }
 
 // Calcula o fator de balanceamento(FB) do nó
-template <typename K, typename V>
-int dictAVL<K, V>::balance(NodeAVL<K, V>* node) {
+template <typename K, typename V, typename Comparator>
+int dictAVL<K, V, Comparator>::balance(NodeAVL<K, V>* node) {
     if (node == nullptr) return 0;
     return height(node->left) - height(node->right);
 }
 
 // Realiza a rotação simples à direita
-template <typename K, typename V>
-NodeAVL<K, V>* dictAVL<K, V>::rotateRight(NodeAVL<K, V>* node) {
+template <typename K, typename V, typename Comparator>
+NodeAVL<K, V>* dictAVL<K, V, Comparator>::rotateRight(NodeAVL<K, V>* node) {
     rotacoes++;
     NodeAVL<K, V>* newRoot = node->left;
     node->left = newRoot->right;
@@ -342,8 +345,8 @@ NodeAVL<K, V>* dictAVL<K, V>::rotateRight(NodeAVL<K, V>* node) {
 }
 
 // Realiza a rotação simples à esquerda
-template <typename K, typename V>
-NodeAVL<K, V>* dictAVL<K, V>::rotateLeft(NodeAVL<K, V>* node) {
+template <typename K, typename V, typename Comparator>
+NodeAVL<K, V>* dictAVL<K, V, Comparator>::rotateLeft(NodeAVL<K, V>* node) {
     rotacoes++;
     NodeAVL<K, V>* newRoot = node->right;
     node->right = newRoot->left;

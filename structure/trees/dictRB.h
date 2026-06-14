@@ -13,11 +13,10 @@
 #include <utility>
 #include <stack>
 #include <stdexcept>
-
+#include <functional>
 
 #include "../dictionary.h"
-
-
+#include "comparator.h"
 
 // Com o intuito de facilitar a manipulação das cores
 // dos nós da árvore no momento da implementação das funções
@@ -39,7 +38,7 @@ struct NodeRB {
 
 // Construção do dicionário chave-valor com base na árvore Red-black
 // com todos os métodos basicos da Red-black iterativos e tempo O(log n)
-template <typename K, typename V>
+template <typename K, typename V, typename Comparator = DefaultComparator<K>>
 class dictRB: public dictionary<K, V> {
     public:
         // Cria um dicionário vazio de dictRB
@@ -77,6 +76,9 @@ class dictRB: public dictionary<K, V> {
         ~dictRB() {
             clear();
         }
+
+        // Construtor que recebe um comparador customizado
+        dictRB(const Comparator& comparator = Comparator()) : cmp(comparator) {}
 
         // A classe iterador percorre toda a estrutura in-order de forma iterativa
         // usando uma pilha como estrutura auxiliar e dessa maneira
@@ -129,6 +131,7 @@ class dictRB: public dictionary<K, V> {
         NodeRB<K, V>* root = nullptr;
         size_t size = 0;
         size_t rotacoes = 0;
+        Comparator cmp;
 
         // Correção do desbalanceio após um inserção na árvore
         void fixInsert(NodeRB<K, V>* node);
