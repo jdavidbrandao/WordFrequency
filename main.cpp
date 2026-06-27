@@ -108,10 +108,14 @@ int main(int argc, char* argv[]){
             
             // Percorre o dicionário em ordem alfabética
             // e escreve cada par palavra-frequência no CSV de saída
+            int comparacoes = 0;
             for(auto it = dict.begin(); it != dict.end(); ++it) {
                 auto& par = *it;
+                comparacoes += par.second - 1; // recorrencias -1 por que na primeira inserção não precisamos comparar
                 writer.append_pair(par.first, std::to_string(par.second));
             }
+            std::cout << "Numero de comparacoes: " << comparacoes << std::endl;
+
         }else if(modo == "-RB"){
             dictRB<std::string, int, LocaleComparator> dict(cmp);
 
@@ -139,10 +143,14 @@ int main(int argc, char* argv[]){
             
             // Percorre o dicionário em ordem alfabética
             // e escreve cada par palavra-frequência no CSV de saída
+            int comparacoes = 0;
             for(auto it = dict.begin(); it != dict.end(); ++it) {
                 auto& par = *it;
+                comparacoes += par.second - 1;
                 writer.append_pair(par.first, std::to_string(par.second));
             }
+            std::cout << "Numero de comparacoes: " << comparacoes << std::endl;
+
         }else if(modo == "-HTC"){
             DictHTC<std::string, int> hash_table;
 
@@ -158,7 +166,7 @@ int main(int argc, char* argv[]){
             auto duracao = std::chrono::duration_cast<std::chrono::milliseconds>(fim - inicio);
 
             std::cout << "Numero de rehashes: " << hash_table.get_rehashes_counter() << std::endl;
-            std::cout << "Numero de colisoes: " << hash_table.get_collision_counter() << std::endl;
+            std::cout << "Numero de comparacoes: " << hash_table.get_collision_counter() << std::endl;
 
             std::cout << "Tempo HTC: " << duracao.count() << " ms" << std::endl;
 
@@ -192,7 +200,7 @@ int main(int argc, char* argv[]){
             auto duracao = std::chrono::duration_cast<std::chrono::milliseconds>(fim - inicio);
 
             std::cout << "Numero de rehashes: " << hash_table.get_rehashing_counter() << std::endl;
-            std::cout << "Numero de colisoes: " << hash_table.get_collision_counter() << std::endl;
+            std::cout << "Numero de comparacoes: " << hash_table.get_collision_counter() << std::endl;
             
             std::cout << "Tempo HTO: " << duracao.count() << " ms" << std::endl;
 
