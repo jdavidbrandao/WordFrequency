@@ -4,11 +4,6 @@
 
 **Contagem e análise de frequência de palavras em C++, comparando quatro estruturas de dados.**
 
-![C++](https://img.shields.io/badge/C%2B%2B-17%2B-00599C?style=for-the-badge&logo=cplusplus&logoColor=white)
-![Boost](https://img.shields.io/badge/Boost.Locale-required-blue?style=for-the-badge)
-![CLI](https://img.shields.io/badge/interface-CLI-2ea44f?style=for-the-badge)
-![Status](https://img.shields.io/badge/projeto-acadêmico-orange?style=for-the-badge)
-
 </div>
 
 Aplicação de linha de comando desenvolvida em **C++** para contagem e análise da frequência de palavras em arquivos `.txt`.
@@ -444,14 +439,3 @@ Além dos resultados, a execução permite acompanhar as métricas de desempenho
 - Quantidade de redimensionamentos (*rehashes*)
 
 ---
-
-## 👥 Autores
-
-Projeto desenvolvido como atividade acadêmica, com foco no estudo de estruturas de dados, algoritmos de busca, técnicas de hashing e análise de desempenho em C++.
-
-**Desenvolvedores:**
-
-<!-- Substitua pelos nomes e perfis do grupo -->
-| Nome | GitHub |
-|---|---|
-| *Nome do integrante* | [@usuario](https://github.com/usuario) |
